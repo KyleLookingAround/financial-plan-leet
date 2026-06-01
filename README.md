@@ -19,7 +19,12 @@ Open `index.html` in any browser. No build step, no server, no dependencies.
 - Models buying a character property (deposit incl. penalty-free LISA, LTV-banded rate,
   amortising mortgage), **banking pay rises** (hold lifestyle flat, invest each raise),
   **equity release** (no-heirs assumption), and **state pension**.
-- Shows a trajectory chart (with a cautious–optimistic return band), a pot-composition
+- Stress-tests the plan with a **Monte Carlo** pass: hundreds of randomised return
+  sequences give a 10th–90th percentile wealth band and a **survival probability** (how
+  often the plan lasts to the death age without running dry), surfacing sequence-of-returns risk.
+- Models **income tax on pension drawdown** (25% tax-free, the rest at the household
+  marginal rate; ISA/cash/LISA withdrawals are tax-free), so spendable wealth isn't overstated.
+- Shows a trajectory chart (with the Monte Carlo band and a hover readout), a pot-composition
   chart (the bridge made visible), a year-by-year table to the death age, scenario
   comparison, and a printable written plan.
 
@@ -28,21 +33,24 @@ Open `index.html` in any browser. No build step, no server, no dependencies.
 | Assumption | Default | Notes |
 |---|---|---|
 | Investment growth (nominal) | 6.7% | selectable: 4.5% / 6.7% / 8.0% |
+| Return volatility (Monte Carlo) | 15% annual | Gaussian draws around the central return; cash held steady |
 | Cash growth | 3.4% | |
 | Inflation (CPI) | 2.5% | spending and the state pension inflate at this |
 | Pay-rise rate (if banking raises) | 4% | the real, above-inflation part is invested |
 | Safe withdrawal rate (perpetuity mode only) | 4% | used only if "die with £0" is off |
 | LISA | £4,000/yr cap, +25% bonus, locked to 60 | usable penalty-free for a first home ≤ £450k |
-| Pension | access from 57 | employer + employee modelled as one monthly figure |
+| Pension | access from 57 | employer + employee as one monthly figure; **drawdown taxed** — 25% tax-free, rest at the household marginal rate (bands inflation-indexed) |
 | Mortgage | 4.5× income cap, 25-yr term, LTV-banded rates 4.1–5.4% | |
 | State pension | £23,000/yr household, from 68 | today's money; halve for a single earner |
 | Death age | 90 | the "die with £0" horizon |
 
 All figures are shown in **today's money** by default (a toggle switches to nominal/future pounds).
 
-> The model is a projection, not regulated financial advice. Returns are assumed steady;
-> real markets are not. The cautious–optimistic band and a cash buffer are how you make a
-> plan robust to sequence-of-returns risk.
+> The model is a projection, not regulated financial advice. The central glide assumes a
+> steady return; the Monte Carlo band and survival figure show how a *bad order* of returns
+> can break an otherwise-funded plan. A die-with-zero plan calibrated to the median path is,
+> by construction, roughly a coin-flip against sequence risk — a cash buffer and trimming
+> spending after a bad year are how you lift the survival figure.
 
 ## Architecture
 
@@ -68,14 +76,19 @@ node verify.mjs
 ```
 
 This extracts the engine from `index.html`, runs `node --check`, and cross-checks the
-depletion maths against an independent brute-force drawdown simulation. Keep it green.
+depletion maths against an independent brute-force drawdown simulation — plus the pension-tax
+drag, the marginal-rate bands, and Monte Carlo determinism. Keep it green.
+
+CI runs `verify.mjs` on every push and pull request (`.github/workflows/verify.yml`).
 
 ## Hosting on GitHub Pages
 
-`index.html` works as-is. One change worth making for a hosted version: persistence
-currently targets the app host's `window.storage` API and silently falls back to
-in-memory (no save) when it's absent — which is the case on Pages. To persist between
-visits on Pages, swap the `save()`/`load()` wrappers for `localStorage`. See `CLAUDE.md`.
+`index.html` works as-is. Persistence auto-detects its environment: it uses the host's
+`window.storage` API when present (Claude.ai) and falls back to `localStorage` otherwise, so
+figures and saved scenarios persist between visits on Pages with no change needed.
+
+A workflow (`.github/workflows/pages.yml`) deploys the app on every push to `main`. Enable it
+once under **Settings → Pages → Source: GitHub Actions**.
 
 ## ⚠️ Before making the repo public
 

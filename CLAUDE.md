@@ -39,6 +39,14 @@ Single `<script>` block, two clearly separated layers:
     pension** offsets the withdrawal from `statePensionAge`; mortgage keeps being paid until its
     term ends; optional **equity release** draws an age-scaled fraction of home equity from
     `equityReleaseAge`. Sets `ranDry` if accessible pots can't cover spend (the bridge failed).
+    - **Pension drawdown is taxed.** ISA/cash/LISA draws are tax-free; pension draws are grossed
+      up — 25% tax-free, the rest at the household marginal rate (`householdMarginalRate`, two
+      equal earners, thresholds inflation-indexed). `f.taxYTD` accumulates taxable income within
+      each tax year (state pension + 75% of pension drawn) so the cumulative marginal calculation
+      gives the correct *annual* tax regardless of monthly timing. The state pension is taxable.
+  - **Stochastic returns.** If `cfg.returnSeq` (array of annual equity returns by year index) is
+    supplied, equity pots grow at that year's rate instead of the flat `annualReturn`; cash stays
+    at `cashReturn`. This is the hook the Monte Carlo engine uses.
   - Returns `{years[], fiAge, purchase, ranDry}`; each year snapshot has pots, `total`,
     `liquidNow` (ISA+cash), `homeEquity`, `fiNumber`, `reached`, `netWorth`, `yearsFromNow`.
 - `requiredPot(age, spend)` — the FI target. If `dieWithZero`: present value of an inflating
@@ -52,8 +60,13 @@ Single `<script>` block, two clearly separated layers:
   1. Pass 1: `simulate` with `retireAge:null` → find earliest `reached` age = `R`.
   2. If `dieWithZero`: binary-search `retireSpendMult` so the pot depletes to ~£0 at `deathAge`
      without `ranDry` (this yields the **sustainable retirement spend**).
-  3. Run central / cautious / optimistic glides, all retiring at `R`, for the charts.
-  Returns `{central, cautious, optimistic, retireAge, solvedMult, estate}`.
+  3. Run the central glide retiring at `R`, plus `monteCarlo(cfg, R, solvedMult)` for the band.
+  Returns `{central, mc, retireAge, solvedMult, estate}`.
+- `monteCarlo(cfg, R, mult, opts)` — runs `opts.trials` (default 250) sims with Gaussian random
+  annual returns (`opts.vol` default 0.15) via a **seeded** PRNG (`mulberry32` → deterministic, so
+  it's verifiable). Returns `{successRate, band[{age,yearsFromNow,p10,p50,p90}], trials}`.
+  `successRate` = fraction of futures that don't `ranDry`. The chart's shaded region is the
+  p10–p90 band; the old deterministic cautious/optimistic glides are gone.
 
 ### 2. UI — everything else
 - `readCfg()` reads every input into a `cfg` object. **If you add an input, add it here and to
@@ -87,12 +100,10 @@ retiring early.
 
 ## Gotchas
 
-- **Persistence.** The app uses the host `window.storage` API (`get`/`set`/`delete`, async).
-  On GitHub Pages that object doesn't exist and `save()`/`load()` silently no-op (in-memory
-  only). To persist on Pages, replace the bodies of `save()`/`load()`/reset with `localStorage`
-  (`localStorage.setItem(KEY, JSON.stringify(vals))` etc.). Note: this app was originally a
-  Claude.ai artifact, where `localStorage` is disallowed — that restriction does **not** apply
-  on GitHub Pages, so `localStorage` is the right choice there.
+- **Persistence.** `save()`/`load()`/reset auto-detect the environment: they use the host
+  `window.storage` API (`get`/`set`/`delete`, async) when present (Claude.ai artifact), and fall
+  back to `localStorage` otherwise (GitHub Pages / plain browser). Originally the artifact had no
+  `localStorage`, hence the host API; the fallback keeps both working from the one file.
 - **No `<form>` elements / no external JS.** Inputs are plain `<input>`s with event handlers.
 - **Fonts** load from Google Fonts with a serif fallback; offline, it falls back gracefully.
 - **The engine is inlined**, so there's no separate module to import — `verify.mjs` extracts it

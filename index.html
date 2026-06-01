@@ -197,14 +197,14 @@
 
         <div class="ingroup">
           <div class="gl">You</div>
-          <div class="field"><label>Current age</label><div class="inwrap"><input type="number" class="nopfx" id="startAge" value="27"></div></div>
-          <div class="field"><label>Target independence age</label><div class="inwrap"><input type="number" class="nopfx" id="targetAge" value="55"></div></div>
+          <div class="field"><label>Current age</label><div class="inwrap"><input type="number" class="nopfx" id="startAge" value="27" min="18" max="80"></div></div>
+          <div class="field"><label>Target independence age</label><div class="inwrap"><input type="number" class="nopfx" id="targetAge" value="55" min="19" max="80"></div></div>
           <div class="field"><label>Household income <em>gross, joint — sets borrowing & surplus</em></label><div class="inwrap"><span class="pfx">£</span><input type="number" id="gross" value="90000"></div></div>
           <div class="housetoggle" style="margin-top:10px;">
             <label class="switch"><input type="checkbox" id="zeroToggle" checked><span class="sl"></span></label>
             <span style="font-size:14px;">Plan to die with £0 <em style="font-style:italic;color:var(--ink-faint);font-size:11.5px;display:block">spend the pot down, don't preserve it</em></span>
           </div>
-          <div id="zeroControls"><div class="field"><label>Plan to age</label><div class="inwrap"><input type="number" class="nopfx" id="deathAge" value="90"></div></div></div>
+          <div id="zeroControls"><div class="field"><label>Plan to age</label><div class="inwrap"><input type="number" class="nopfx" id="deathAge" value="90" min="50" max="110"></div></div></div>
         </div>
 
         <div class="ingroup">
@@ -270,7 +270,7 @@
         <div class="chartwrap"><svg class="chart" id="trajChart" viewBox="0 0 720 340" preserveAspectRatio="xMidYMid meet"></svg></div>
         <div class="legend">
           <div class="it"><span class="sw" style="background:var(--ink)"></span>Your wealth</div>
-          <div class="it"><span class="sw" style="background:var(--green-soft);opacity:.5"></span>Cautious–optimistic range</div>
+          <div class="it"><span class="sw" style="background:var(--green-soft);opacity:.5"></span>10th–90th percentile of randomised futures</div>
           <div class="it"><span class="sw" style="background:var(--clay)"></span>Independence target</div>
           <div class="it"><span class="sw" style="background:var(--brass)"></span>Age 55</div>
         </div>
@@ -354,13 +354,29 @@ const PENSION_ACCESS_AGE=57, LISA_ACCESS_AGE=60, LISA_ANNUAL_CAP=4000, LISA_PROP
 function monthlyAmort(p,a,n){const r=a/12;if(r===0)return p/n;return p*r/(1-Math.pow(1+r,-n));}
 function rateForLTV(l){if(l<=0.60)return 0.041;if(l<=0.75)return 0.043;if(l<=0.85)return 0.046;if(l<=0.90)return 0.049;return 0.054;}
 function householdNet(g){let r;if(g<=50000)r=0.83;else if(g<=80000)r=0.805;else if(g<=110000)r=0.78;else r=0.74;return g*r;}
+// Income tax (UK 2024/25 bands, per person). The household is treated as two equal earners — the
+// same simplification householdNet makes — so a household marginal rate is the per-person rate at
+// half the household taxable income. Thresholds are indexed to inflation so the model stays in real
+// terms over a multi-decade horizon (otherwise nominal incomes drift everyone into higher bands).
+const PERSONAL_ALLOWANCE=12570, BASIC_BAND_TOP=50270, HIGHER_BAND_TOP=125140;
+function householdMarginalRate(taxableHousehold, inflFactor){
+  const f=inflFactor||1, p=taxableHousehold/2;
+  if(p<=PERSONAL_ALLOWANCE*f) return 0;
+  if(p<=BASIC_BAND_TOP*f) return 0.20;
+  if(p<=HIGHER_BAND_TOP*f) return 0.40;
+  return 0.45;
+}
+// Small seeded PRNG + Gaussian draw, used by the Monte Carlo engine so runs are deterministic
+// (and therefore verifiable). mulberry32 is a well-known 32-bit generator.
+function mulberry32(seed){let a=seed>>>0;return function(){a|=0;a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
+function gaussian(rng,mean,sd){const u=Math.max(1e-9,rng()),v=rng();return mean+sd*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
 
 function simulate(c){
-  const mRet=Math.pow(1+c.annualReturn,1/12)-1, mCash=Math.pow(1+c.cashReturn,1/12)-1,
+  const mCash=Math.pow(1+c.cashReturn,1/12)-1,
         mInfl=Math.pow(1+c.inflation,1/12)-1, mGrow=Math.pow(1+c.contribGrowth,1/12)-1;
   let f={month:0,gross:c.gross,isa:c.isa,cash:c.cash,lisa:c.lisa,pension:c.pension,
     living:c.living,rent:c.rent,ownRunning:c.ownRunning,
-    cISA:c.cISA,cLISA:c.cLISA,cCash:c.cCash,cPension:c.cPension,lisaYTD:0,
+    cISA:c.cISA,cLISA:c.cLISA,cCash:c.cCash,cPension:c.cPension,lisaYTD:0,taxYTD:0,
     owns:false,housePrice:0,mortBalance:0,mortRate:0,mortMonthly:0,equityReleased:0};
   const years=[];let fiAge=null,purchase=null;
   const months=(c.horizonAge-c.startAge)*12;
@@ -407,7 +423,12 @@ function simulate(c){
   let ranDry=null;
   for(let m=0;m<months;m++){
     const age=c.startAge+Math.floor(f.month/12);
-    if(f.month%12===0)f.lisaYTD=0;
+    if(f.month%12===0){f.lisaYTD=0;f.taxYTD=0;}
+    // equity-pot growth: a fixed annual return, unless a Monte Carlo return sequence is supplied
+    const yIdx=Math.floor(f.month/12);
+    const annR=c.returnSeq?c.returnSeq[Math.min(yIdx,c.returnSeq.length-1)]:c.annualReturn;
+    const mRetY=Math.pow(1+annR,1/12)-1;
+    const inflFactor=Math.pow(1+c.inflation,f.month/12); // for indexing tax thresholds to real terms
     const retired = c.retireAge && age>=c.retireAge;
 
     if(!retired){
@@ -431,7 +452,7 @@ function simulate(c){
           purchase={age,price,deposit,loan,ltv,rate:f.mortRate,monthly:f.mortMonthly,usedLISA:lisaUsable>0,feasibleAtAge:age};
         } else if(!purchase){ purchase={infeasible:true,price,wantAge:c.buyHouse.age,maxLoan,pool}; }
       }
-      f.isa*=(1+mRet);f.lisa*=(1+mRet);f.pension*=(1+mRet);f.cash*=(1+mCash);
+      f.isa*=(1+mRetY);f.lisa*=(1+mRetY);f.pension*=(1+mRetY);f.cash*=(1+mCash);
       // LISA is a house-deposit pot: once owning, stop feeding it and redirect that money to the accessible S&S ISA.
       const redirect = f.owns ? f.cLISA : 0;
       let cl = f.owns ? 0 : f.cLISA;
@@ -444,22 +465,35 @@ function simulate(c){
       }
     } else {
       // ---- DECUMULATION (drawing down to zero) ----
-      f.isa*=(1+mRet);f.lisa*=(1+mRet);f.pension*=(1+mRet);f.cash*=(1+mCash);
+      f.isa*=(1+mRetY);f.lisa*=(1+mRetY);f.pension*=(1+mRetY);f.cash*=(1+mCash);
       let mort=0;
       if(f.owns&&f.mortBalance>0.5){const interest=f.mortBalance*f.mortRate/12;f.mortBalance=Math.max(0,f.mortBalance+interest-f.mortMonthly);mort=f.mortMonthly;}
       // monthly spending need (living gets the retirement multiplier; housing is mortgage+running or rent)
       const monthlySpend=f.living*(c.retireSpendMult||1)+(f.owns?f.ownRunning:f.rent)+mort;
-      // state pension offsets the need from its start age
+      // state pension offsets the need from its start age (and is itself taxable income)
       let sp=0;
       const spa=c.statePensionAge||68;
-      if((c.statePensionAnnual||0)>0 && age>=spa){ sp=(c.statePensionAnnual*Math.pow(1+c.inflation,age-c.startAge))/12; }
+      if((c.statePensionAnnual||0)>0 && age>=spa){ sp=(c.statePensionAnnual*Math.pow(1+c.inflation,age-c.startAge))/12; f.taxYTD+=sp; }
       let need=Math.max(0,monthlySpend-sp);
       // draw in access order, taking from the largest available pot first (cleaner depletion)
       const avail=['cash','isa'];
       if(age>=PENSION_ACCESS_AGE)avail.push('pension');
       if(age>=LISA_ACCESS_AGE)avail.push('lisa');
       avail.sort((a,b)=>f[b]-f[a]);
-      for(const k of avail){ if(need<=0)break; const take=Math.min(f[k],need); f[k]-=take; need-=take; }
+      for(const k of avail){
+        if(need<=1e-6)break;
+        if(k==='pension'){
+          // Pension is taxable on the way out: 25% tax-free, the remaining 75% at the household
+          // marginal rate. Gross up so the *net* received covers the need, and recognise the taxable
+          // part into taxYTD (cumulative within the tax year → correct annual tax regardless of timing).
+          const mr=householdMarginalRate(f.taxYTD,inflFactor);
+          const netPerGross=1-0.75*mr;
+          const gross=Math.min(f.pension,need/netPerGross);
+          f.pension-=gross; f.taxYTD+=0.75*gross; need-=gross*netPerGross;
+        } else {
+          const take=Math.min(f[k],need); f[k]-=take; need-=take; // ISA, cash, LISA: tax-free to draw
+        }
+      }
       if(need>0 && c.useEquityRelease && f.owns && age>=(c.equityReleaseAge||60)){
         const equity=Math.max(0,f.housePrice-f.mortBalance);
         const cap=equity*releasableFraction(age)-(f.equityReleased||0);
@@ -512,8 +546,14 @@ function readCfg(){
     statePensionAge:g('spaAge')||68,
     retireSpendMult:(g('retireSpend')||100)/100
   };
+  // guard rails: keep ages ordered and amounts non-negative so a half-typed field can't break the sim
+  cfg.startAge=Math.min(Math.max(18, cfg.startAge||27), 80);
+  cfg.deathAge=Math.min(Math.max(cfg.startAge+1, cfg.deathAge||90), 110);
+  cfg.targetAge=Math.min(Math.max(cfg.startAge+1, cfg.targetAge||55), cfg.deathAge);
+  cfg.horizonAge=Math.max(cfg.deathAge+1, cfg.targetAge+5);
+  ['gross','isa','cash','lisa','pension','cISA','cLISA','cCash','cPension','living','rent','ownRunning','statePensionAnnual'].forEach(k=>{ if(!(cfg[k]>=0)) cfg[k]=0; });
   if(document.getElementById('buyToggle').checked){
-    cfg.buyHouse={age:g('houseAge'), price:g('housePrice')};
+    cfg.buyHouse={age:Math.min(Math.max(cfg.startAge, g('houseAge')||cfg.startAge), cfg.deathAge), price:Math.max(0,g('housePrice'))};
   }
   return cfg;
 }
@@ -534,17 +574,19 @@ function gbpK(n){const a=Math.abs(n);if(a>=1e6)return '£'+(n/1e6).toFixed(a>=1e
 const NS='http://www.w3.org/2000/svg';
 function E(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;}
 
-function drawTrajectory(central,cautious,optimistic){
+function drawTrajectory(central,mc){
   const svg=document.getElementById('trajChart');svg.innerHTML='';
   const W=720,H=340,padL=58,padR=14,padT=16,padB=30;
   const ys=central.years;
   const ageMin=ys[0].age, ageMax=ys[ys.length-1].age;
   // series (deflated)
   const nw=ys.map(s=>defl(s.netWorth,s.yearsFromNow));
-  const lo=cautious.years.map(s=>defl(s.netWorth,s.yearsFromNow));
-  const hi=optimistic.years.map(s=>defl(s.netWorth,s.yearsFromNow));
+  const lo = mc ? mc.band.map(b=>defl(b.p10,b.yearsFromNow)) : nw;
+  const hi = mc ? mc.band.map(b=>defl(b.p90,b.yearsFromNow)) : nw;
   const tgt=ys.map(s=>defl(s.fiNumber,s.yearsFromNow));
-  let maxY=Math.max(...hi,...tgt)*1.08;
+  let maxY=Math.max(...hi,...nw,...tgt)*1.08;
+  svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',`Wealth trajectory from age ${ageMin} to ${ageMax}.`+(central.fiAge?` Financial independence at ${central.fiAge}.`:'')+(mc?` Plan survives in ${Math.round(mc.successRate*100)}% of randomised futures.`:''));
   const X=age=>padL+(age-ageMin)/(ageMax-ageMin)*(W-padL-padR);
   const Y=v=>H-padB-(v/maxY)*(H-padT-padB);
   // gridlines + y labels
@@ -593,10 +635,41 @@ function drawTrajectory(central,cautious,optimistic){
     const t=E('text',{x:X(ys[i].age),y:Y(nw[i])-12,'text-anchor':'middle',class:'axlab',fill:'var(--green-deep)'});
     t.textContent='free at '+central.fiAge;svg.appendChild(t);
   }}
+  // hover readout: vertical guide + a small box with the value (and percentile range) at that age
+  const hov=E('g',{visibility:'hidden'});
+  const vline=E('line',{y1:padT,y2:H-padB,stroke:'var(--ink-soft)','stroke-width':1,'stroke-dasharray':'3 3'});
+  const dot=E('circle',{r:3.5,fill:'var(--ink)',stroke:'var(--paper)','stroke-width':1.5});
+  const box=E('rect',{rx:3,width:158,height:mc?42:26,fill:'var(--card)',stroke:'var(--rule)',opacity:.96});
+  const l1=E('text',{class:'axlab',fill:'var(--ink)','font-weight':'600'});
+  const l2=E('text',{class:'axlab'});
+  [vline,dot,box,l1,l2].forEach(n=>hov.appendChild(n)); svg.appendChild(hov);
+  const hit=E('rect',{x:padL,y:padT,width:W-padL-padR,height:H-padT-padB,fill:'transparent'});
+  svg.appendChild(hit);
+  const move=ev=>{
+    const r=svg.getBoundingClientRect();
+    const cx=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;
+    const sx=cx/r.width*W;
+    const i=Math.max(0,Math.min(ys.length-1,Math.round(ageMin+(sx-padL)/(W-padL-padR)*(ageMax-ageMin))-ageMin));
+    const x=X(ys[i].age), y=Y(nw[i]);
+    hov.setAttribute('visibility','visible');
+    vline.setAttribute('x1',x);vline.setAttribute('x2',x);
+    dot.setAttribute('cx',x);dot.setAttribute('cy',y);
+    l1.textContent=`Age ${ys[i].age} · ${gbpK(nw[i])}`;
+    l2.textContent=mc?`range ${gbpK(lo[i])} – ${gbpK(hi[i])}`:'';
+    const bx=Math.min(W-padR-160, Math.max(padL, x+8));
+    box.setAttribute('x',bx);box.setAttribute('y',padT+2);
+    l1.setAttribute('x',bx+8);l1.setAttribute('y',padT+(mc?17:17));
+    l2.setAttribute('x',bx+8);l2.setAttribute('y',padT+33);
+  };
+  hit.addEventListener('mousemove',move);
+  hit.addEventListener('touchmove',move,{passive:true});
+  hit.addEventListener('mouseleave',()=>hov.setAttribute('visibility','hidden'));
 }
 
 function drawComposition(central){
   const svg=document.getElementById('compChart');svg.innerHTML='';
+  svg.setAttribute('role','img');
+  svg.setAttribute('aria-label','Composition of wealth over time across cash, S&S ISA, LISA and pension, showing accessible versus locked pots and the 57 and 60 unlock ages.');
   const W=720,H=300,padL=58,padR=14,padT=14,padB=30;
   const ys=central.years;
   const ageMin=ys[0].age,ageMax=ys[ys.length-1].age;
@@ -626,6 +699,29 @@ function drawComposition(central){
 /* =========================================================
    RENDER
    ========================================================= */
+// Monte Carlo: instead of a single steady return, run many randomised return sequences (Gaussian
+// around the central return, ~15% annual vol) and measure how often the plan survives to the death
+// age without running dry. This surfaces sequence-of-returns risk that a flat rate hides, and gives
+// a 10th–90th percentile wealth band. Deterministic for a given seed, so it's verifiable.
+function monteCarlo(cfg, R, mult, opts){
+  opts=opts||{};
+  const trials=opts.trials||250, vol=opts.vol||0.15, seed=opts.seed||0x9e3779b9;
+  const rng=mulberry32(seed);
+  const nYears=cfg.horizonAge-cfg.startAge;
+  const base=Object.assign({},cfg,{retireAge:R,retireSpendMult:mult});
+  let success=0; const byYear=[]; let template=null;
+  for(let t=0;t<trials;t++){
+    const seq=new Array(nYears);
+    for(let y=0;y<nYears;y++) seq[y]=Math.max(-0.6, gaussian(rng, cfg.annualReturn, vol));
+    const s=simulate(Object.assign({},base,{returnSeq:seq}));
+    if(!s.ranDry) success++;
+    if(!template) template=s.years;
+    s.years.forEach((yr,i)=>{ (byYear[i]||(byYear[i]=[])).push(yr.netWorth); });
+  }
+  const pct=(arr,q)=>{const a=arr.slice().sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.max(0,Math.round(q*(a.length-1))))];};
+  const band=template.map((yr,i)=>({age:yr.age,yearsFromNow:yr.yearsFromNow,p10:pct(byYear[i],0.1),p50:pct(byYear[i],0.5),p90:pct(byYear[i],0.9)}));
+  return {successRate:success/trials, band, trials};
+}
 function runPlan(cfg){
   // pass 1: accumulation only, to find the earliest age independence is reached (on current lifestyle)
   const probe=simulate(Object.assign({},cfg,{retireAge:null}));
@@ -651,16 +747,16 @@ function runPlan(cfg){
   }
   const useCfg=Object.assign({},cfg,{retireAge:R,retireSpendMult:solvedMult});
   const central=simulate(useCfg);
-  const cautious=simulate(Object.assign({},useCfg,{annualReturn:Math.max(0.02,cfg.annualReturn-0.022)}));
-  const optimistic=simulate(Object.assign({},useCfg,{annualReturn:cfg.annualReturn+0.013}));
   central.fiAge=R;
   central.solvedMult=solvedMult; central.estate=estate;
-  return {central,cautious,optimistic,retireAge:R,solvedMult,estate};
+  // randomised-future band + success probability (only meaningful once a retirement age is found)
+  const mc = R ? monteCarlo(cfg, R, solvedMult, {}) : null;
+  return {central,mc,retireAge:R,solvedMult,estate};
 }
 function recompute(){
   const cfg=readCfg();
-  const {central,cautious,optimistic,solvedMult}=runPlan(cfg);
-  window._last={cfg,central,cautious,optimistic,solvedMult};
+  const {central,mc,solvedMult}=runPlan(cfg);
+  window._last={cfg,central,mc,solvedMult};
 
   // totals in inputs
   document.getElementById('potTotal').textContent=gbp(cfg.isa+cfg.cash+cfg.lisa+cfg.pension);
@@ -729,8 +825,9 @@ function recompute(){
     }
   }
 
-  document.getElementById('trajMeta').textContent = (display==='real'?"today's money":'future money');
-  drawTrajectory(central,cautious,optimistic);
+  const mcNote = mc ? ` · holds in ${Math.round(mc.successRate*100)}% of randomised futures` : '';
+  document.getElementById('trajMeta').textContent = (display==='real'?"today's money":'future money')+mcNote;
+  drawTrajectory(central,mc);
   drawComposition(central);
   renderHouse(central,cfg);
   renderTable(central,t55,cfg);
@@ -815,7 +912,7 @@ function renderScenarioTable(){
    WRITTEN PLAN
    ========================================================= */
 function generatePlan(){
-  const {cfg,central}=window._last;
+  const {cfg,central,mc}=window._last;
   const t55=cfg.targetAge, fiAge=central.fiAge;
   const idx=central.years.findIndex(s=>s.age===t55);
   const at55=idx>=0?central.years[idx]:central.years[central.years.length-1];
@@ -843,6 +940,10 @@ function generatePlan(){
     h+=`<p>On these figures the pot doesn't reach independence within the horizon. The most powerful lever is monthly investing into accessible accounts.</p>`;
   }
 
+  if(mc && cfg.dieWithZero && fiAge){
+    const pc=Math.round(mc.successRate*100);
+    h+=`<p>Tested against ${mc.trials} randomised return sequences — markets that rise and fall in a different order each time — this plan lasts to ${cfg.deathAge} without running dry in about <span class="fignum">${pc}%</span> of them.${pc<80?` That is the cost of spending the pot down to nothing on the median path: a poor run of early returns can exhaust it. Keeping a cash buffer and trimming spending after a bad year — rather than holding the withdrawal fixed — is what lifts that figure.`:` A comfortable margin against a bad sequence of early returns.`}</p>`;
+  }
   h+=`<h4>What closes the gap</h4>`;
   h+=`<ul>`;
   if(cfg.bankRaises){
@@ -869,7 +970,7 @@ function generatePlan(){
     h+=`<h4>The home</h4><p>A purchase at the price and age set isn't affordable yet on the borrowing and deposit available — push the age out, lower the price, or build accessible savings first.</p>`;
   }
 
-  h+=`<p class="caveat">This plan is a projection built from your inputs and a fixed set of assumptions (${(cfg.annualReturn*100).toFixed(1)}% investment growth, ${(cfg.inflation*100).toFixed(1)}% inflation, the 4% rule, current LISA and pension-access rules). Real returns vary year to year; the shaded range on the chart shows a cautious-to-optimistic spread. Tax rules and access ages can change. This is a personal modelling tool, not regulated financial advice — for decisions of this size it's worth checking the specifics with a qualified adviser.</p>`;
+  h+=`<p class="caveat">This plan is a projection built from your inputs and a fixed set of assumptions (${(cfg.annualReturn*100).toFixed(1)}% investment growth, ${(cfg.inflation*100).toFixed(1)}% inflation, the 4% rule, current LISA and pension-access rules). Real returns vary year to year; the shaded band shows the 10th–90th percentile across ${mc?mc.trials:250} randomised return sequences, and the survival figure is how often the plan lasts to ${cfg.deathAge} without running dry. Pension withdrawals are taxed as income (25% tax-free, the rest at the household marginal rate); ISA, cash and LISA draws are tax-free. Tax rules and access ages can change. This is a personal modelling tool, not regulated financial advice — for decisions of this size it's worth checking the specifics with a qualified adviser.</p>`;
 
   document.getElementById('planBody').innerHTML=h;
   document.getElementById('modalwrap').classList.add('open');
@@ -879,7 +980,7 @@ function generatePlan(){
    PERSISTENCE & WIRING
    ========================================================= */
 async function save(){
-  try{ if(window.storage&&window.storage.set){
+  try{
     const ids=['startAge','targetAge','gross','isa','cash','lisa','pension','cPension','cLISA','cISA','cCash','living','rent','ownRunning','returnSel','cashReturn','inflation','contribGrowth','mortTerm','housePrice','houseAge','equityAge','raiseRate','deathAge','statePension','spaAge','retireSpend'];
     const vals={};ids.forEach(i=>vals[i]=document.getElementById(i).value);
     vals._buy=document.getElementById('buyToggle').checked; vals._display=display;
@@ -887,11 +988,17 @@ async function save(){
     vals._bank=document.getElementById('bankToggle').checked;
     vals._zero=document.getElementById('zeroToggle').checked;
     vals._scenarios=scenarios.map(s=>({label:s.label,color:s.color,cfg:s.cfg}));
-    await window.storage.set(SAVE_KEY,JSON.stringify(vals),false);
-  }}catch(e){}
+    const json=JSON.stringify(vals);
+    // Host artifact API when present (Claude.ai), otherwise localStorage (GitHub Pages / plain browser).
+    if(window.storage&&window.storage.set){ await window.storage.set(SAVE_KEY,json,false); }
+    else { localStorage.setItem(SAVE_KEY,json); }
+  }catch(e){}
 }
 async function load(){
-  try{ if(window.storage&&window.storage.get){const r=await window.storage.get(SAVE_KEY,false);if(r&&r.value)return JSON.parse(r.value);}}catch(e){}
+  try{
+    if(window.storage&&window.storage.get){const r=await window.storage.get(SAVE_KEY,false);if(r&&r.value)return JSON.parse(r.value);}
+    else { const r=localStorage.getItem(SAVE_KEY); if(r)return JSON.parse(r); }
+  }catch(e){}
   return null;
 }
 function applySaved(v){
@@ -937,7 +1044,7 @@ function wire(){
   document.getElementById('modalwrap').addEventListener('click',e=>{if(e.target===document.getElementById('modalwrap'))e.currentTarget.classList.remove('open');});
   document.getElementById('resetBtn').onclick=async()=>{
     if(!confirm('Reset every field back to your real starting figures?'))return;
-    try{if(window.storage&&window.storage.delete)await window.storage.delete(SAVE_KEY,false);}catch(e){}
+    try{if(window.storage&&window.storage.delete)await window.storage.delete(SAVE_KEY,false);else localStorage.removeItem(SAVE_KEY);}catch(e){}
     location.reload();
   };
 }

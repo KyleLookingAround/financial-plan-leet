@@ -41,7 +41,7 @@ if (s < 0 || e < 0 || e <= s) {
   fail("could not locate engine slice markers — update startMarker/endMarker in verify.mjs");
   process.exit(1);
 }
-const engineSrc = script[1].slice(s, e) + "\nexport { simulate, runPlan };\n";
+const engineSrc = script[1].slice(s, e) + "\nexport { simulate, runPlan, monteCarlo, householdMarginalRate };\n";
 writeFileSync(".engine.mjs", engineSrc);
 
 let engine;
@@ -53,7 +53,7 @@ try {
   try { unlinkSync(".engine.mjs"); } catch {}
   process.exit(1);
 }
-const { simulate, runPlan } = engine;
+const { simulate, runPlan, monteCarlo, householdMarginalRate } = engine;
 
 // --- independent brute-force depletion: does `pot` at `age` last to `death` and end ~0? ---
 const INFL = 0.025, RET = 0.067, START = 27;
@@ -122,6 +122,36 @@ if (nan) fail("NaN/Infinity in central glide"); else ok("no NaN/Infinity in cent
 const finalToday = plan.central.years.at(-1).total / Math.pow(1 + INFL, real.deathAge - START);
 if (finalToday > 50000) console.log(`  note: banking glide ends with ~£${Math.round(finalToday).toLocaleString()} (today's money) — stranded-estate territory, expected to be small here`);
 else ok(`banking glide depletes to ~£${Math.round(finalToday).toLocaleString()} (today's money)`);
+
+// --- pension is taxed on the way out: a pension-funded retirement should outlast less than an
+//     identical ISA-funded one (ISA draws are tax-free; pension draws gross up for income tax) ---
+function terminalFundedBy(pot) {
+  const cfg = {
+    ...base, startAge: 60, retireAge: 60, deathAge: 85, horizonAge: 86,
+    living: 4000, rent: 0, ownRunning: 0, statePensionAnnual: 0,
+    dieWithZero: false, retireSpendMult: 1, [pot]: 1200000,
+  };
+  return simulate(cfg).years.at(-1).total;
+}
+const isaTerm = terminalFundedBy("isa"), penTerm = terminalFundedBy("pension");
+if (!(isaTerm - penTerm > 10000))
+  fail(`pension tax not biting: ISA-funded ends £${Math.round(isaTerm)}, pension-funded £${Math.round(penTerm)} (expected pension lower by the income tax drag)`);
+else ok(`pension withdrawals taxed: pension-funded ends £${Math.round((isaTerm-penTerm)/1000)}k below ISA-funded over 25y`);
+
+// marginal-rate bands (household = two equal earners; thresholds at inflFactor=1)
+const mrOK = householdMarginalRate(0,1)===0 && householdMarginalRate(20000,1)===0 &&
+             householdMarginalRate(60000,1)===0.20 && householdMarginalRate(160000,1)===0.40 &&
+             householdMarginalRate(300000,1)===0.45;
+if (!mrOK) fail("household marginal-rate bands wrong"); else ok("household marginal-rate bands correct");
+
+// --- Monte Carlo: deterministic for a fixed seed, success in [0,1], coherent percentile band ---
+const mc1 = monteCarlo(real, plan.retireAge, plan.solvedMult, { trials: 200 });
+const mc2 = monteCarlo(real, plan.retireAge, plan.solvedMult, { trials: 200 });
+if (mc1.successRate !== mc2.successRate) fail("Monte Carlo not deterministic for a fixed seed");
+else if (!(mc1.successRate >= 0 && mc1.successRate <= 1)) fail(`Monte Carlo success rate out of range: ${mc1.successRate}`);
+else if (mc1.band.length !== plan.central.years.length) fail("Monte Carlo band length doesn't match the glide");
+else if (mc1.band.some(b => b.p10 > b.p90)) fail("Monte Carlo band inverted (p10 > p90)");
+else ok(`Monte Carlo deterministic, ${Math.round(mc1.successRate*100)}% of futures survive, band coherent`);
 
 try { unlinkSync(".engine.mjs"); } catch {}
 
