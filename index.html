@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Plan — A Route to Fifty-Five</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4efe3; --paper-2:#ece3d1; --card:#fbf8ef;
+    --ink:#221f1a; --ink-soft:#5f5749; --ink-faint:#8a8170;
+    --rule:#cabd9f; --rule-soft:#e0d6bd;
+    --green:#46613f; --green-deep:#33492d; --green-soft:#7d9a6e;
+    --clay:#a8503f; --clay-soft:#c98a78;
+    --brass:#9a6a32; --gold:#c08a3a;
+    --c-cash:#d4c298; --c-isa:#6f8d52; --c-lisa:#c2903f; --c-pension:#9c6b54; --c-equity:#4a6b78;
+    --display:'Fraunces', Georgia, serif;
+    --serif:'Newsreader', Georgia, 'Times New Roman', serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:16px;}
+  body{
+    background:
+      radial-gradient(1100px 700px at 15% -10%, rgba(255,251,240,.6), transparent 55%),
+      radial-gradient(900px 600px at 115% 110%, rgba(154,106,50,.10), transparent 55%),
+      var(--paper);
+    min-height:100vh;
+  }
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;mix-blend-mode:multiply;opacity:.35;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.4'/></svg>");}
+  .wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:24px clamp(12px,2.4vw,30px) 60px;}
+
+  header.masthead{border-bottom:2.5px solid var(--ink);padding-bottom:14px;margin-bottom:20px;}
+  .masthead .toprow{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;}
+  .masthead .kicker{font-family:var(--serif);letter-spacing:.32em;text-transform:uppercase;font-size:11px;color:var(--ink-soft);}
+  .masthead h1{font-family:var(--display);font-weight:600;font-size:clamp(34px,6vw,60px);margin:.04em 0 0;letter-spacing:-.01em;line-height:.96;}
+  .masthead .sub{font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(15px,2.2vw,20px);color:var(--ink-soft);margin-top:4px;}
+  .moneytoggle{display:flex;align-items:center;gap:0;border:1px solid var(--rule);border-radius:3px;overflow:hidden;font-size:12.5px;}
+  .moneytoggle button{font-family:var(--serif);border:none;background:transparent;color:var(--ink-soft);padding:7px 12px;cursor:pointer;letter-spacing:.02em;}
+  .moneytoggle button.on{background:var(--ink);color:var(--paper);}
+
+  /* headline cards */
+  .headline{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin-bottom:8px;}
+  @media(max-width:760px){.headline{grid-template-columns:repeat(2,1fr);}}
+  .hcard{background:var(--card);padding:14px 16px 16px;}
+  .hcard .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);}
+  .hcard .big{font-family:var(--display);font-weight:600;font-size:clamp(26px,4vw,38px);line-height:1;margin-top:6px;font-variant-numeric:tabular-nums;}
+  .hcard .big small{font-family:var(--serif);font-style:italic;font-weight:400;font-size:14px;color:var(--ink-soft);}
+  .hcard .note{font-size:12.5px;color:var(--ink-soft);margin-top:4px;font-style:italic;}
+  .hcard.flag .big{color:var(--clay);}
+  .hcard.good .big{color:var(--green);}
+  .verdictline{font-family:var(--display);font-style:italic;font-size:clamp(16px,2.4vw,21px);margin:14px 2px 22px;line-height:1.35;}
+  .verdictline b{font-style:normal;font-weight:600;}
+  .verdictline .ok{color:var(--green-deep);}
+  .verdictline .gap{color:var(--clay);}
+
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start;}
+  @media(max-width:900px){.grid{grid-template-columns:1fr;}}
+
+  .panel{background:var(--card);border:1px solid var(--rule);border-radius:4px;box-shadow:0 6px 18px rgba(60,45,25,.06);}
+  .panel .ph{display:flex;align-items:center;gap:8px;padding:11px 15px;border-bottom:1px solid var(--rule-soft);}
+  .panel .ph h2{font-family:var(--display);font-weight:600;font-size:16px;margin:0;letter-spacing:.01em;}
+  .panel .ph .num{font-family:var(--display);font-style:italic;color:var(--brass);font-size:15px;}
+  .panel .ph .meta{margin-left:auto;font-size:12px;color:var(--ink-soft);font-style:italic;}
+  .panel .body{padding:13px 15px 16px;}
+
+  /* inputs */
+  .ingroup{margin-bottom:16px;}
+  .ingroup>.gl{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);border-bottom:1px dotted var(--rule);padding-bottom:5px;margin-bottom:9px;}
+  .field{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0;}
+  .field label{font-size:14px;color:var(--ink);flex:1;}
+  .field label em{display:block;font-style:italic;color:var(--ink-faint);font-size:11.5px;}
+  .field .inwrap{position:relative;}
+  .field .pfx{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--ink-faint);font-size:13px;}
+  .field input[type=number]{font-family:var(--serif);font-size:15px;width:104px;text-align:right;padding:6px 8px 6px 18px;border:1px solid var(--rule);border-radius:3px;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums;}
+  .field input.nopfx{padding-left:8px;width:74px;}
+  .field input:focus{outline:none;border-color:var(--brass);}
+  select{font-family:var(--serif);font-size:14px;padding:6px 8px;border:1px solid var(--rule);border-radius:3px;background:var(--paper);color:var(--ink);}
+  .totline{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-soft);font-style:italic;border-top:1px solid var(--rule-soft);margin-top:8px;padding-top:7px;}
+  .totline b{font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums;}
+
+  details.adv{margin-top:6px;border-top:1px dotted var(--rule);padding-top:8px;}
+  details.adv summary{cursor:pointer;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);list-style:none;}
+  details.adv summary::-webkit-details-marker{display:none;}
+  details.adv summary::before{content:"+ ";color:var(--brass);}
+  details.adv[open] summary::before{content:"– ";}
+
+  .housetoggle{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .switch{position:relative;width:42px;height:23px;flex:none;}
+  .switch input{display:none;}
+  .switch .sl{position:absolute;inset:0;background:var(--rule);border-radius:20px;transition:.2s;cursor:pointer;}
+  .switch .sl::before{content:"";position:absolute;width:17px;height:17px;left:3px;top:3px;background:var(--paper);border-radius:50%;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.3);}
+  .switch input:checked + .sl{background:var(--green);}
+  .switch input:checked + .sl::before{transform:translateX(19px);}
+
+  /* charts */
+  .chartwrap{padding:8px 6px 4px;}
+  svg.chart{display:block;width:100%;height:auto;}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;padding:6px 14px 14px;font-size:12.5px;color:var(--ink-soft);}
+  .legend .it{display:flex;align-items:center;gap:5px;}
+  .legend .sw{width:13px;height:13px;border-radius:2px;}
+  .axlab{font-size:11px;fill:var(--ink-faint);font-family:var(--serif);}
+  .gridline{stroke:var(--rule-soft);stroke-width:1;}
+  .axis{stroke:var(--rule);stroke-width:1;}
+
+  /* house result */
+  .hres{font-size:13.5px;}
+  .hres .row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dotted var(--rule-soft);}
+  .hres .row .v{font-variant-numeric:tabular-nums;}
+  .hres .verdict{margin-top:9px;padding:8px 11px;border-radius:3px;font-size:13.5px;line-height:1.4;}
+  .hres .verdict.ok{background:rgba(70,97,63,.12);border:1px solid var(--green-soft);}
+  .hres .verdict.no{background:rgba(168,80,63,.10);border:1px solid var(--clay-soft);}
+
+  /* scenarios */
+  .scrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:4px 0 10px;}
+  .chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;border:1px solid var(--rule);border-radius:20px;padding:4px 6px 4px 11px;background:var(--paper);}
+  .chip .dot{width:9px;height:9px;border-radius:50%;}
+  .chip button{border:none;background:none;cursor:pointer;color:var(--ink-faint);font-size:15px;line-height:1;padding:0 2px;}
+  .chip button:hover{color:var(--clay);}
+  .sctable{width:100%;border-collapse:collapse;font-size:13px;}
+  .sctable th,.sctable td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--rule-soft);font-variant-numeric:tabular-nums;}
+  .sctable th:first-child,.sctable td:first-child{text-align:left;font-variant-numeric:normal;}
+  .sctable thead th{font-family:var(--display);font-weight:500;font-size:12px;color:var(--ink-soft);border-bottom:1.5px solid var(--ink);}
+  .sctable td .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle;}
+
+  /* table */
+  .ytable{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;}
+  .ytable th,.ytable td{text-align:right;padding:5px 9px;border-bottom:1px solid var(--rule-soft);white-space:nowrap;}
+  .ytable th:first-child,.ytable td:first-child{text-align:left;}
+  .ytable thead th{font-family:var(--display);font-weight:500;font-size:12px;color:var(--ink-soft);position:sticky;top:0;background:var(--card);border-bottom:1.5px solid var(--ink);}
+  .ytable tr.fihit td{background:rgba(70,97,63,.10);font-weight:500;}
+  .ytable tr.age55 td{border-top:1.5px solid var(--brass);}
+  .tablescroll{max-height:340px;overflow:auto;}
+
+  .btn{font-family:var(--serif);font-size:14px;border:1px solid var(--ink);background:transparent;color:var(--ink);padding:8px 18px;border-radius:3px;cursor:pointer;letter-spacing:.02em;transition:.15s;}
+  .btn:hover{background:var(--ink);color:var(--paper);}
+  .btn.primary{background:var(--green-deep);color:var(--paper);border-color:var(--green-deep);}
+  .btn.primary:hover{background:var(--green);}
+  .btn.small{font-size:12.5px;padding:5px 12px;}
+
+  .actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:22px;}
+  .actions .spacer{flex:1;}
+  .savednote{font-size:12px;color:var(--ink-faint);font-style:italic;}
+
+  /* plan modal */
+  .modalwrap{position:fixed;inset:0;z-index:50;display:none;align-items:flex-start;justify-content:center;background:rgba(40,28,14,.4);padding:24px 16px;overflow:auto;}
+  .modalwrap.open{display:flex;}
+  .planmodal{background:var(--card);border:1px solid var(--ink);border-radius:5px;max-width:680px;width:100%;box-shadow:0 22px 60px rgba(30,20,8,.45);}
+  .planmodal .mh{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--card);}
+  .planmodal .mh h3{font-family:var(--display);font-weight:600;font-size:20px;margin:0;}
+  .planmodal .mh .x{border:none;background:none;font-size:24px;cursor:pointer;color:var(--ink-soft);line-height:1;}
+  .planbody{padding:8px 26px 26px;}
+  .planbody h4{font-family:var(--display);font-weight:600;font-size:17px;margin:20px 0 6px;border-bottom:1px solid var(--rule-soft);padding-bottom:3px;}
+  .planbody p{font-size:15px;line-height:1.6;margin:8px 0;}
+  .planbody ul{margin:8px 0;padding-left:20px;}
+  .planbody li{font-size:15px;line-height:1.55;margin:5px 0;}
+  .planbody .fignum{font-variant-numeric:tabular-nums;font-weight:500;}
+  .planbody .caveat{font-size:12.5px;color:var(--ink-soft);font-style:italic;border-top:1px dotted var(--rule);margin-top:18px;padding-top:10px;}
+
+  @media print{
+    body{background:#fff;}
+    body::before{display:none;}
+    .wrap,.grid,.panel,.headline,.actions,.masthead,.moneytoggle{display:none !important;}
+    .modalwrap{position:static;display:block !important;background:none;padding:0;overflow:visible;}
+    .planmodal{box-shadow:none;border:none;max-width:none;}
+    .planmodal .mh .x{display:none;}
+    .planbody{padding:0;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="toprow">
+      <div>
+        <div class="kicker">A Personal Financial Plan · prepared from your own figures</div>
+        <h1>The Plan</h1>
+        <div class="sub">A route to fifty-five &mdash; what you have, what it becomes, and what closes the gap</div>
+      </div>
+      <div class="moneytoggle" id="moneytoggle">
+        <button data-m="real" class="on">Today's money</button>
+        <button data-m="nominal">Future money</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="headline" id="headline"></div>
+  <div class="verdictline" id="verdict"></div>
+
+  <div class="grid">
+    <!-- LEFT: inputs -->
+    <section class="panel" id="inputPanel">
+      <div class="ph"><span class="num">i.</span><h2>Your figures</h2><span class="meta">edit anything</span></div>
+      <div class="body" id="inputs">
+
+        <div class="ingroup">
+          <div class="gl">You</div>
+          <div class="field"><label>Current age</label><div class="inwrap"><input type="number" class="nopfx" id="startAge" value="27"></div></div>
+          <div class="field"><label>Target independence age</label><div class="inwrap"><input type="number" class="nopfx" id="targetAge" value="55"></div></div>
+          <div class="field"><label>Household income <em>gross, joint — sets borrowing & surplus</em></label><div class="inwrap"><span class="pfx">£</span><input type="number" id="gross" value="90000"></div></div>
+          <div class="housetoggle" style="margin-top:10px;">
+            <label class="switch"><input type="checkbox" id="zeroToggle" checked><span class="sl"></span></label>
+            <span style="font-size:14px;">Plan to die with £0 <em style="font-style:italic;color:var(--ink-faint);font-size:11.5px;display:block">spend the pot down, don't preserve it</em></span>
+          </div>
+          <div id="zeroControls"><div class="field"><label>Plan to age</label><div class="inwrap"><input type="number" class="nopfx" id="deathAge" value="90"></div></div></div>
+        </div>
+
+        <div class="ingroup">
+          <div class="gl">Pots today</div>
+          <div class="field"><label>Stocks &amp; Shares ISA</label><div class="inwrap"><span class="pfx">£</span><input type="number" id="isa" value="2345"></div></div>
+          <div class="field"><label>Cash ISA &amp; savings</label><div class="inwrap"><span class="pfx">£</span><input type="number" id="cash" value="3557"></div></div>
+          <div class="field"><label>Lifetime ISA</label><div class="inwrap"><span class="pfx">£</span><input type="number" id="lisa" value="16155"></div></div>
+          <div class="field"><label>Pension</label><div class="inwrap"><span class="pfx">£</span><input type="number" id="pension" value="33000"></div></div>
+          <div class="totline">Total invested today <b id="potTotal">£55,057</b></div>
+        </div>
+
+        <div class="ingroup">
+          <div class="gl">Going in each month</div>
+          <div class="field"><label>Pension <em>you + employer</em></label><div class="inwrap"><span class="pfx">£</span><input type="number" id="cPension" value="830"></div></div>
+          <div class="field"><label>Lifetime ISA <em>£333 = £4k/yr, maxes the bonus</em></label><div class="inwrap"><span class="pfx">£</span><input type="number" id="cLISA" value="333"></div></div>
+          <div class="field"><label>Stocks &amp; Shares ISA <em>your accessible bridge</em></label><div class="inwrap"><span class="pfx">£</span><input type="number" id="cISA" value="60"></div></div>
+          <div class="field"><label>Cash savings</label><div class="inwrap"><span class="pfx">£</span><input type="number" id="cCash" value="30"></div></div>
+          <div class="totline">Saved each month <b id="contribTotal">£1,253</b></div>
+          <div class="totline" id="surplusLine" style="border:none;margin-top:2px;padding-top:2px;"></div>
+          <div class="housetoggle" style="margin-top:12px;border-top:1px dotted var(--rule);padding-top:12px;">
+            <label class="switch"><input type="checkbox" id="bankToggle"><span class="sl"></span></label>
+            <span style="font-size:14px;">Bank every pay rise <em style="font-style:italic;color:var(--ink-faint);font-size:11.5px;display:block">hold lifestyle flat, invest each raise</em></span>
+          </div>
+          <div id="bankControls" style="display:none;">
+            <div class="field"><label>Yearly pay rise</label><div class="inwrap"><input type="number" class="nopfx" id="raiseRate" value="4" step="0.5"></div></div>
+            <div class="totline" id="bankNote" style="border:none;font-size:12px;"></div>
+          </div>
+        </div>
+
+        <div class="ingroup">
+          <div class="gl">Spending each month</div>
+          <div class="field"><label>Living <em>everything but housing</em></label><div class="inwrap"><span class="pfx">£</span><input type="number" id="living" value="3250"></div></div>
+          <div class="field"><label>Rent <em>now</em></label><div class="inwrap"><span class="pfx">£</span><input type="number" id="rent" value="922"></div></div>
+          <div class="field"><label>Spending in retirement <em>% of now — travel more, or wind down</em></label><div class="inwrap"><input type="number" class="nopfx" id="retireSpend" value="100" step="5"></div></div>
+        </div>
+
+        <details class="adv">
+          <summary>Assumptions</summary>
+          <div style="margin-top:10px;">
+            <div class="field"><label>Investment growth</label>
+              <select id="returnSel">
+                <option value="0.045">Cautious · 4.5%</option>
+                <option value="0.067" selected>Central · 6.7%</option>
+                <option value="0.08">Optimistic · 8.0%</option>
+              </select>
+            </div>
+            <div class="field"><label>Cash growth</label><div class="inwrap"><input type="number" class="nopfx" id="cashReturn" value="3.4" step="0.1"></div></div>
+            <div class="field"><label>Inflation</label><div class="inwrap"><input type="number" class="nopfx" id="inflation" value="2.5" step="0.1"></div></div>
+            <div class="field"><label>Future home running cost <em>/mo once owning</em></label><div class="inwrap"><span class="pfx">£</span><input type="number" id="ownRunning" value="470"></div></div>
+            <div class="field"><label>Mortgage term <em>years</em></label><div class="inwrap"><input type="number" class="nopfx" id="mortTerm" value="25"></div></div>
+            <div class="field"><label>Contributions rise with pay <em>%/yr · ignored if banking raises</em></label><div class="inwrap"><input type="number" class="nopfx" id="contribGrowth" value="2.6" step="0.1"></div></div>
+            <div class="field"><label>State pension <em>household, today's money /yr</em></label><div class="inwrap"><span class="pfx">£</span><input type="number" id="statePension" value="23000"></div></div>
+            <div class="field"><label>State pension age</label><div class="inwrap"><input type="number" class="nopfx" id="spaAge" value="68"></div></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- RIGHT: results -->
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <section class="panel">
+        <div class="ph"><span class="num">ii.</span><h2>The trajectory</h2><span class="meta" id="trajMeta"></span></div>
+        <div class="chartwrap"><svg class="chart" id="trajChart" viewBox="0 0 720 340" preserveAspectRatio="xMidYMid meet"></svg></div>
+        <div class="legend">
+          <div class="it"><span class="sw" style="background:var(--ink)"></span>Your wealth</div>
+          <div class="it"><span class="sw" style="background:var(--green-soft);opacity:.5"></span>Cautious–optimistic range</div>
+          <div class="it"><span class="sw" style="background:var(--clay)"></span>Independence target</div>
+          <div class="it"><span class="sw" style="background:var(--brass)"></span>Age 55</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="ph"><span class="num">iii.</span><h2>What's accessible, what's locked</h2><span class="meta">the bridge problem</span></div>
+        <div class="chartwrap"><svg class="chart" id="compChart" viewBox="0 0 720 300" preserveAspectRatio="xMidYMid meet"></svg></div>
+        <div class="legend">
+          <div class="it"><span class="sw" style="background:var(--c-cash)"></span>Cash &amp; Cash ISA</div>
+          <div class="it"><span class="sw" style="background:var(--c-isa)"></span>S&amp;S ISA <em style="font-style:italic">· accessible</em></div>
+          <div class="it"><span class="sw" style="background:var(--c-lisa)"></span>LISA <em style="font-style:italic">· 60</em></div>
+          <div class="it"><span class="sw" style="background:var(--c-pension)"></span>Pension <em style="font-style:italic">· 57</em></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="ph"><span class="num">iv.</span><h2>Buy a home</h2><span class="meta">first-time buyer</span></div>
+        <div class="body">
+          <div class="housetoggle">
+            <label class="switch"><input type="checkbox" id="buyToggle"><span class="sl"></span></label>
+            <span style="font-size:14px;">Model buying a character property</span>
+          </div>
+          <div id="houseControls" style="display:none;">
+            <div class="field"><label>Price</label><div class="inwrap"><span class="pfx">£</span><input type="number" id="housePrice" value="335000"></div></div>
+            <div class="field"><label>Buy at age</label><div class="inwrap"><input type="number" class="nopfx" id="houseAge" value="31"></div></div>
+            <div class="hres" id="houseResult"></div>
+            <div class="housetoggle" style="margin-top:14px;border-top:1px dotted var(--rule);padding-top:12px;">
+              <label class="switch"><input type="checkbox" id="equityToggle"><span class="sl"></span></label>
+              <span style="font-size:14px;">Count home as a retirement asset <em style="font-style:italic;color:var(--ink-faint);font-size:11.5px;display:block">no kids — equity release later in life</em></span>
+            </div>
+            <div id="equityControls" style="display:none;">
+              <div class="field"><label>Available from age</label><div class="inwrap"><input type="number" class="nopfx" id="equityAge" value="60"></div></div>
+              <div class="hres" id="equityResult"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="ph"><span class="num">v.</span><h2>Compare scenarios</h2><span class="meta">save &amp; line them up</span></div>
+        <div class="body">
+          <div class="scrow" id="scChips"></div>
+          <button class="btn small" id="saveScenario">Save current as a scenario</button>
+          <div id="scTableWrap" style="margin-top:12px;"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel" style="margin-top:20px;">
+    <div class="ph"><span class="num">vi.</span><h2>Year by year</h2><span class="meta" id="tableMeta"></span></div>
+    <div class="tablescroll"><table class="ytable" id="ytable"></table></div>
+  </section>
+
+  <div class="actions">
+    <button class="btn primary" id="genPlan">Generate written plan</button>
+    <div class="spacer"></div>
+    <span class="savednote" id="savedNote">saves automatically</span>
+    <button class="btn small" id="resetBtn">Reset to my figures</button>
+  </div>
+</div>
+
+<div class="modalwrap" id="modalwrap">
+  <div class="planmodal">
+    <div class="mh"><h3>Your Financial Plan</h3>
+      <div>
+        <button class="btn small" id="printPlan" style="margin-right:8px;">Print / Save PDF</button>
+        <button class="x" id="closePlan">&times;</button>
+      </div>
+    </div>
+    <div class="planbody" id="planBody"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   ENGINE (verified in Node — explicit-contribution model)
+   ========================================================= */
+const PENSION_ACCESS_AGE=57, LISA_ACCESS_AGE=60, LISA_ANNUAL_CAP=4000, LISA_PROPERTY_CAP=450000, SWR=0.04;
+function monthlyAmort(p,a,n){const r=a/12;if(r===0)return p/n;return p*r/(1-Math.pow(1+r,-n));}
+function rateForLTV(l){if(l<=0.60)return 0.041;if(l<=0.75)return 0.043;if(l<=0.85)return 0.046;if(l<=0.90)return 0.049;return 0.054;}
+function householdNet(g){let r;if(g<=50000)r=0.83;else if(g<=80000)r=0.805;else if(g<=110000)r=0.78;else r=0.74;return g*r;}
+
+function simulate(c){
+  const mRet=Math.pow(1+c.annualReturn,1/12)-1, mCash=Math.pow(1+c.cashReturn,1/12)-1,
+        mInfl=Math.pow(1+c.inflation,1/12)-1, mGrow=Math.pow(1+c.contribGrowth,1/12)-1;
+  let f={month:0,gross:c.gross,isa:c.isa,cash:c.cash,lisa:c.lisa,pension:c.pension,
+    living:c.living,rent:c.rent,ownRunning:c.ownRunning,
+    cISA:c.cISA,cLISA:c.cLISA,cCash:c.cCash,cPension:c.cPension,lisaYTD:0,
+    owns:false,housePrice:0,mortBalance:0,mortRate:0,mortMonthly:0,equityReleased:0};
+  const years=[];let fiAge=null,purchase=null;
+  const months=(c.horizonAge-c.startAge)*12;
+  const raiseRate=c.raiseRate||0;
+  function annualSpend(){return (((f.owns?f.ownRunning:f.rent)+f.living)*(c.retireSpendMult||1))*12;}
+  // Lifetime-mortgage style: releasable fraction of home value rises with age (~25% at 55 to ~45% at 70).
+  function releasableFraction(age){ if(age<55)return 0; return Math.min(0.45, 0.25 + (age-55)*0.0133); }
+  // Pot needed at a given age & nominal spend. Depletion-to-zero by deathAge (ordinary annuity, verified vs brute force),
+  // net of state pension from its start age; or the 4% perpetuity rule if dieWithZero is off.
+  function requiredPot(age, spendNom){
+    if(!c.dieWithZero) return spendNom/SWR;
+    const death=c.deathAge||90, N=Math.max(1,death-age), x=(1+c.inflation)/(1+c.annualReturn);
+    const geom=n=>Math.abs(1-x)<1e-9?n:(1-Math.pow(x,n))/(1-x);
+    const pvSpend=spendNom*geom(N)/(1+c.annualReturn);
+    let pvSP=0;
+    const spa=c.statePensionAge||68, spTd=c.statePensionAnnual||0;
+    if(spTd>0 && spa<death){
+      const spNom=spTd*Math.pow(1+c.inflation,age-c.startAge);
+      let s=0;for(let k=Math.max(0,spa-age);k<N;k++)s+=Math.pow(x,k);
+      pvSP=spNom*s/(1+c.annualReturn);
+    }
+    return Math.max(0,pvSpend-pvSP);
+  }
+  function snap(){
+    const age=c.startAge+Math.floor(f.month/12);
+    const total=f.isa+f.cash+f.lisa+f.pension;
+    const liquidNow=f.isa+f.cash;
+    const homeEquity=f.owns?Math.max(0,f.housePrice-f.mortBalance-(f.equityReleased||0)):0;
+    // equity release: from the chosen age, count a conservative age-scaled share of equity as usable wealth
+    let releasable=0;
+    if(c.useEquityRelease && f.owns && age>=(c.equityReleaseAge||60)){
+      releasable=homeEquity*releasableFraction(age);
+    }
+    const spend=annualSpend(),fiNumber=requiredPot(age,spend),bridgeNeed=spend*Math.max(0,PENSION_ACCESS_AGE-age);
+    const totalWithRelease=total+releasable;
+    const accessibleWithRelease=liquidNow+releasable;
+    const reached=(totalWithRelease>=fiNumber)&&(accessibleWithRelease>=bridgeNeed);
+    const yearsFromNow=f.month/12;
+    return {age,isa:f.isa,cash:f.cash,lisa:f.lisa,pension:f.pension,total,liquidNow,
+      homeEquity,releasable,mortBalance:f.mortBalance,annualSpend:spend,fiNumber,bridgeNeed,reached,
+      owns:f.owns,netWorth:total+homeEquity,yearsFromNow};
+  }
+  years.push(snap());
+  let ranDry=null;
+  for(let m=0;m<months;m++){
+    const age=c.startAge+Math.floor(f.month/12);
+    if(f.month%12===0)f.lisaYTD=0;
+    const retired = c.retireAge && age>=c.retireAge;
+
+    if(!retired){
+      // ---- ACCUMULATION ----
+      if(c.buyHouse&&!f.owns&&age>=c.buyHouse.age){
+        const price=c.buyHouse.price,COSTS=3000,BUFFER=2000;
+        const maxLoan=4.5*f.gross;
+        const lisaUsable=(c.firstTimeBuyer&&price<=LISA_PROPERTY_CAP)?f.lisa:0;
+        const pool=f.cash+f.isa+lisaUsable;
+        let deposit=Math.min(Math.max(0,pool-BUFFER-COSTS),price*0.40);
+        let loan=price-deposit;
+        if(loan>maxLoan){const need=price-maxLoan;deposit=need;loan=maxLoan;}
+        const ltv=loan/price, feasible=(deposit>=price*0.10)&&(deposit+COSTS<=pool)&&(loan<=maxLoan);
+        if(feasible){
+          let pull=deposit+COSTS;
+          const fc=Math.min(f.cash,pull);f.cash-=fc;pull-=fc;
+          const fi=Math.min(f.isa,pull);f.isa-=fi;pull-=fi;
+          if(lisaUsable>0){const fl=Math.min(f.lisa,pull);f.lisa-=fl;pull-=fl;}
+          f.owns=true;f.housePrice=price;f.mortBalance=loan;f.mortRate=rateForLTV(ltv);
+          f.mortMonthly=monthlyAmort(loan,f.mortRate,c.mortgageTermYears*12);
+          purchase={age,price,deposit,loan,ltv,rate:f.mortRate,monthly:f.mortMonthly,usedLISA:lisaUsable>0,feasibleAtAge:age};
+        } else if(!purchase){ purchase={infeasible:true,price,wantAge:c.buyHouse.age,maxLoan,pool}; }
+      }
+      f.isa*=(1+mRet);f.lisa*=(1+mRet);f.pension*=(1+mRet);f.cash*=(1+mCash);
+      // LISA is a house-deposit pot: once owning, stop feeding it and redirect that money to the accessible S&S ISA.
+      const redirect = f.owns ? f.cLISA : 0;
+      let cl = f.owns ? 0 : f.cLISA;
+      const room=Math.max(0,LISA_ANNUAL_CAP-f.lisaYTD);const spill=Math.max(0,cl-room);cl=Math.min(cl,room);
+      f.lisa+=cl+0.25*cl;f.lisaYTD+=cl;f.isa+=f.cISA+spill+redirect;f.pension+=f.cPension;f.cash+=f.cCash;
+      if(f.owns&&f.mortBalance>0.5){const interest=f.mortBalance*f.mortRate/12;f.mortBalance=Math.max(0,f.mortBalance+interest-f.mortMonthly);}
+      f.living*=(1+mInfl);f.rent*=(1+mInfl);f.ownRunning*=(1+mInfl);
+      if(!c.bankRaises){
+        f.cISA*=(1+mGrow);f.cLISA*=(1+mGrow);f.cCash*=(1+mGrow);f.cPension*=(1+mGrow);
+      }
+    } else {
+      // ---- DECUMULATION (drawing down to zero) ----
+      f.isa*=(1+mRet);f.lisa*=(1+mRet);f.pension*=(1+mRet);f.cash*=(1+mCash);
+      let mort=0;
+      if(f.owns&&f.mortBalance>0.5){const interest=f.mortBalance*f.mortRate/12;f.mortBalance=Math.max(0,f.mortBalance+interest-f.mortMonthly);mort=f.mortMonthly;}
+      // monthly spending need (living gets the retirement multiplier; housing is mortgage+running or rent)
+      const monthlySpend=f.living*(c.retireSpendMult||1)+(f.owns?f.ownRunning:f.rent)+mort;
+      // state pension offsets the need from its start age
+      let sp=0;
+      const spa=c.statePensionAge||68;
+      if((c.statePensionAnnual||0)>0 && age>=spa){ sp=(c.statePensionAnnual*Math.pow(1+c.inflation,age-c.startAge))/12; }
+      let need=Math.max(0,monthlySpend-sp);
+      // draw in access order, taking from the largest available pot first (cleaner depletion)
+      const avail=['cash','isa'];
+      if(age>=PENSION_ACCESS_AGE)avail.push('pension');
+      if(age>=LISA_ACCESS_AGE)avail.push('lisa');
+      avail.sort((a,b)=>f[b]-f[a]);
+      for(const k of avail){ if(need<=0)break; const take=Math.min(f[k],need); f[k]-=take; need-=take; }
+      if(need>0 && c.useEquityRelease && f.owns && age>=(c.equityReleaseAge||60)){
+        const equity=Math.max(0,f.housePrice-f.mortBalance);
+        const cap=equity*releasableFraction(age)-(f.equityReleased||0);
+        const take=Math.min(Math.max(0,cap),need); f.equityReleased=(f.equityReleased||0)+take; need-=take;
+      }
+      if(need>0.5 && ranDry===null) ranDry=age; // pots couldn't fully cover spending
+      // spending keeps inflating
+      f.living*=(1+mInfl);f.rent*=(1+mInfl);f.ownRunning*=(1+mInfl);
+    }
+
+    f.month++;
+    if(f.month%12===0){
+      if(!retired && c.bankRaises){
+        const g1=f.gross*(1+raiseRate);
+        const netGain=(householdNet(g1)-householdNet(f.gross))/12;
+        const monthlySpend=f.living+(f.owns?f.ownRunning:f.rent);
+        const inflationDrag=monthlySpend*c.inflation;
+        f.cISA+=Math.max(0,netGain-inflationDrag);
+        f.gross=g1;
+      }
+      const s=snap();years.push(s);if(fiAge===null&&s.reached)fiAge=s.age;
+    }
+  }
+  return {years,fiAge,purchase,ranDry};
+}
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const SAVE_KEY='theplan.v1';
+function readCfg(){
+  const g=id=>parseFloat(document.getElementById(id).value)||0;
+  const cfg={
+    startAge:g('startAge'), targetAge:g('targetAge'), horizonAge:Math.max((g('deathAge')||90)+1, g('targetAge')+5),
+    gross:g('gross'),
+    isa:g('isa'), cash:g('cash'), lisa:g('lisa'), pension:g('pension'),
+    cISA:g('cISA'), cLISA:g('cLISA'), cCash:g('cCash'), cPension:g('cPension'),
+    living:g('living'), rent:g('rent'), ownRunning:g('ownRunning'),
+    annualReturn:parseFloat(document.getElementById('returnSel').value),
+    cashReturn:g('cashReturn')/100, inflation:g('inflation')/100,
+    contribGrowth:g('contribGrowth')/100, mortgageTermYears:g('mortTerm'),
+    firstTimeBuyer:true, buyHouse:null,
+    useEquityRelease:document.getElementById('equityToggle').checked,
+    equityReleaseAge:g('equityAge')||60,
+    bankRaises:document.getElementById('bankToggle').checked,
+    raiseRate:(g('raiseRate')||4)/100,
+    dieWithZero:document.getElementById('zeroToggle').checked,
+    deathAge:g('deathAge')||90,
+    statePensionAnnual:g('statePension'),
+    statePensionAge:g('spaAge')||68,
+    retireSpendMult:(g('retireSpend')||100)/100
+  };
+  if(document.getElementById('buyToggle').checked){
+    cfg.buyHouse={age:g('houseAge'), price:g('housePrice')};
+  }
+  return cfg;
+}
+let display='real';
+let scenarios=[];
+const SC_COLORS=['#9a6a32','#4a6b78','#7a5c8a','#a8503f'];
+
+/* =========================================================
+   FORMAT & DISPLAY HELPERS
+   ========================================================= */
+function defl(val,years){ return display==='real' ? val/Math.pow(1+(parseFloat(document.getElementById('inflation').value)/100),years) : val; }
+function gbp(n){const neg=n<0;n=Math.abs(Math.round(n));return (neg?'−£':'£')+n.toLocaleString('en-GB');}
+function gbpK(n){const a=Math.abs(n);if(a>=1e6)return '£'+(n/1e6).toFixed(a>=1e7?1:2)+'m';if(a>=1e3)return '£'+Math.round(n/1e3)+'k';return '£'+Math.round(n);}
+
+/* =========================================================
+   CHARTS
+   ========================================================= */
+const NS='http://www.w3.org/2000/svg';
+function E(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;}
+
+function drawTrajectory(central,cautious,optimistic){
+  const svg=document.getElementById('trajChart');svg.innerHTML='';
+  const W=720,H=340,padL=58,padR=14,padT=16,padB=30;
+  const ys=central.years;
+  const ageMin=ys[0].age, ageMax=ys[ys.length-1].age;
+  // series (deflated)
+  const nw=ys.map(s=>defl(s.netWorth,s.yearsFromNow));
+  const lo=cautious.years.map(s=>defl(s.netWorth,s.yearsFromNow));
+  const hi=optimistic.years.map(s=>defl(s.netWorth,s.yearsFromNow));
+  const tgt=ys.map(s=>defl(s.fiNumber,s.yearsFromNow));
+  let maxY=Math.max(...hi,...tgt)*1.08;
+  const X=age=>padL+(age-ageMin)/(ageMax-ageMin)*(W-padL-padR);
+  const Y=v=>H-padB-(v/maxY)*(H-padT-padB);
+  // gridlines + y labels
+  const steps=5;
+  for(let i=0;i<=steps;i++){const v=maxY*i/steps;const y=Y(v);
+    svg.appendChild(E('line',{x1:padL,y1:y,x2:W-padR,y2:y,class:'gridline'}));
+    const t=E('text',{x:padL-8,y:y+4,'text-anchor':'end',class:'axlab'});t.textContent=gbpK(v);svg.appendChild(t);
+  }
+  // x labels every 5 yrs
+  for(let a=ageMin;a<=ageMax;a+=5){const x=X(a);
+    const t=E('text',{x,y:H-padB+18,'text-anchor':'middle',class:'axlab'});t.textContent=a;svg.appendChild(t);
+  }
+  // 55 marker
+  const t55=parseFloat(document.getElementById('targetAge').value)||55;
+  if(t55>=ageMin&&t55<=ageMax){const x=X(t55);
+    svg.appendChild(E('line',{x1:x,y1:padT,x2:x,y2:H-padB,stroke:'var(--brass)','stroke-width':1.4,'stroke-dasharray':'4 3',opacity:.8}));
+    const t=E('text',{x:x+4,y:padT+11,class:'axlab',fill:'var(--brass)'});t.textContent='age '+t55;svg.appendChild(t);
+  }
+  // band
+  let band='M '+X(ageMin)+' '+Y(lo[0]);
+  for(let i=1;i<ys.length;i++)band+=' L '+X(ys[i].age)+' '+Y(hi[i]>=lo[i]?hi[i]:lo[i]);
+  // build proper band: hi forward then lo backward
+  band='M '+X(ys[0].age)+' '+Y(hi[0]);
+  for(let i=1;i<ys.length;i++)band+=' L '+X(ys[i].age)+' '+Y(hi[i]);
+  for(let i=ys.length-1;i>=0;i--)band+=' L '+X(ys[i].age)+' '+Y(lo[i]);
+  band+=' Z';
+  svg.appendChild(E('path',{d:band,fill:'var(--green-soft)',opacity:.22}));
+  // target line
+  let tp='M '+X(ys[0].age)+' '+Y(tgt[0]);
+  for(let i=1;i<ys.length;i++)tp+=' L '+X(ys[i].age)+' '+Y(tgt[i]);
+  svg.appendChild(E('path',{d:tp,fill:'none',stroke:'var(--clay)','stroke-width':1.6,'stroke-dasharray':'5 4'}));
+  // scenario overlays (faint)
+  scenarios.forEach(sc=>{
+    const sy=sc.central.years;const p=sy.map(s=>defl(s.netWorth,s.yearsFromNow));
+    let d='M '+X(sy[0].age)+' '+Y(p[0]);
+    for(let i=1;i<sy.length;i++)d+=' L '+X(sy[i].age)+' '+Y(p[i]);
+    svg.appendChild(E('path',{d,fill:'none',stroke:sc.color,'stroke-width':1.3,opacity:.55}));
+  });
+  // main net worth
+  let mp='M '+X(ys[0].age)+' '+Y(nw[0]);
+  for(let i=1;i<ys.length;i++)mp+=' L '+X(ys[i].age)+' '+Y(nw[i]);
+  svg.appendChild(E('path',{d:mp,fill:'none',stroke:'var(--ink)','stroke-width':2.4}));
+  // FI dot
+  if(central.fiAge){const i=ys.findIndex(s=>s.age===central.fiAge);if(i>=0){
+    svg.appendChild(E('circle',{cx:X(ys[i].age),cy:Y(nw[i]),r:5,fill:'var(--green)',stroke:'var(--paper)','stroke-width':2}));
+    const t=E('text',{x:X(ys[i].age),y:Y(nw[i])-12,'text-anchor':'middle',class:'axlab',fill:'var(--green-deep)'});
+    t.textContent='free at '+central.fiAge;svg.appendChild(t);
+  }}
+}
+
+function drawComposition(central){
+  const svg=document.getElementById('compChart');svg.innerHTML='';
+  const W=720,H=300,padL=58,padR=14,padT=14,padB=30;
+  const ys=central.years;
+  const ageMin=ys[0].age,ageMax=ys[ys.length-1].age;
+  const keys=['cash','isa','lisa','pension'];
+  const colors={cash:'var(--c-cash)',isa:'var(--c-isa)',lisa:'var(--c-lisa)',pension:'var(--c-pension)'};
+  const stacks=ys.map(s=>{let acc=0;const o={};keys.forEach(k=>{const v=defl(s[k],s.yearsFromNow);o[k]=[acc,acc+v];acc+=v;});o._top=acc;return o;});
+  let maxY=Math.max(...stacks.map(s=>s._top))*1.06;
+  const X=a=>padL+(a-ageMin)/(ageMax-ageMin)*(W-padL-padR);
+  const Y=v=>H-padB-(v/maxY)*(H-padT-padB);
+  for(let i=0;i<=4;i++){const v=maxY*i/4;const y=Y(v);
+    svg.appendChild(E('line',{x1:padL,y1:y,x2:W-padR,y2:y,class:'gridline'}));
+    const t=E('text',{x:padL-8,y:y+4,'text-anchor':'end',class:'axlab'});t.textContent=gbpK(v);svg.appendChild(t);}
+  for(let a=ageMin;a<=ageMax;a+=5){const x=X(a);const t=E('text',{x,y:H-padB+18,'text-anchor':'middle',class:'axlab'});t.textContent=a;svg.appendChild(t);}
+  keys.forEach(k=>{
+    let d='M '+X(ys[0].age)+' '+Y(stacks[0][k][0]);
+    for(let i=0;i<ys.length;i++)d+=' L '+X(ys[i].age)+' '+Y(stacks[i][k][1]);
+    for(let i=ys.length-1;i>=0;i--)d+=' L '+X(ys[i].age)+' '+Y(stacks[i][k][0]);
+    d+=' Z';
+    svg.appendChild(E('path',{d,fill:colors[k],opacity:.9}));
+  });
+  // 57 and 60 unlock markers
+  [['57',57],['60',60]].forEach(([lab,ag])=>{ if(ag>=ageMin&&ag<=ageMax){const x=X(ag);
+    svg.appendChild(E('line',{x1:x,y1:padT,x2:x,y2:H-padB,stroke:'var(--ink-soft)','stroke-width':1,'stroke-dasharray':'2 3',opacity:.5}));
+    const t=E('text',{x:x+3,y:padT+10,class:'axlab'});t.textContent=lab+' unlocks';svg.appendChild(t);}});
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function runPlan(cfg){
+  // pass 1: accumulation only, to find the earliest age independence is reached (on current lifestyle)
+  const probe=simulate(Object.assign({},cfg,{retireAge:null}));
+  const R=probe.fiAge; // retire here (null if never reached)
+  let solvedMult=cfg.retireSpendMult||1, estate=0, spendLimited=false;
+  if(R && cfg.dieWithZero){
+    // solve the retirement spend that depletes the pot to ~0 by death age, without running dry early
+    let lo=cfg.retireSpendMult||1, hi=6;
+    // ensure lo is feasible (doesn't run dry); if even lo runs dry, search below it
+    if(simulate(Object.assign({},cfg,{retireAge:R,retireSpendMult:lo})).ranDry){ lo=0.4; }
+    for(let it=0;it<30;it++){
+      const mid=(lo+hi)/2;
+      const s=simulate(Object.assign({},cfg,{retireAge:R,retireSpendMult:mid}));
+      const end=s.years[s.years.length-1].total;
+      if(s.ranDry) hi=mid;          // spends too fast / breaks the bridge -> back off
+      else if(end>1000) lo=mid;     // money left over -> can spend more
+      else hi=mid;                  // about right
+    }
+    solvedMult=lo;
+    const fin=simulate(Object.assign({},cfg,{retireAge:R,retireSpendMult:solvedMult}));
+    estate=fin.years[fin.years.length-1].netWorth;
+    spendLimited=fin.ranDry||false;
+  }
+  const useCfg=Object.assign({},cfg,{retireAge:R,retireSpendMult:solvedMult});
+  const central=simulate(useCfg);
+  const cautious=simulate(Object.assign({},useCfg,{annualReturn:Math.max(0.02,cfg.annualReturn-0.022)}));
+  const optimistic=simulate(Object.assign({},useCfg,{annualReturn:cfg.annualReturn+0.013}));
+  central.fiAge=R;
+  central.solvedMult=solvedMult; central.estate=estate;
+  return {central,cautious,optimistic,retireAge:R,solvedMult,estate};
+}
+function recompute(){
+  const cfg=readCfg();
+  const {central,cautious,optimistic,solvedMult}=runPlan(cfg);
+  window._last={cfg,central,cautious,optimistic,solvedMult};
+
+  // totals in inputs
+  document.getElementById('potTotal').textContent=gbp(cfg.isa+cfg.cash+cfg.lisa+cfg.pension);
+  const contribM=cfg.cISA+cfg.cLISA+cfg.cCash+cfg.cPension;
+  document.getElementById('contribTotal').textContent=gbp(contribM)+'/mo';
+  // surplus estimate
+  const netMo=householdNet(cfg.gross)/12;
+  const liquidContribs=cfg.cISA+cfg.cLISA+cfg.cCash; // pension is pre-tax
+  const surplus=netMo-cfg.living-cfg.rent-liquidContribs;
+  const sl=document.getElementById('surplusLine');
+  if(surplus>50){sl.innerHTML=`Estimated spare each month <b style="color:var(--clay)">${gbp(surplus)}</b>`;}
+  else{sl.innerHTML=`<span style="color:var(--ink-faint)">little spare on paper — surplus may sit in joint savings</span>`;}
+
+  // bank-raise note
+  const bn=document.getElementById('bankNote');
+  if(bn){
+    if(cfg.bankRaises){
+      const g1=cfg.gross*(1+cfg.raiseRate);
+      const netGain=(householdNet(g1)-householdNet(cfg.gross))/12;
+      const drag=(cfg.living+cfg.rent)*cfg.inflation;
+      const yr1=Math.max(0,netGain-drag);
+      bn.innerHTML=`Year one adds about <b style="color:var(--green-deep)">${gbp(yr1)}/mo</b> to your ISA, growing each year. Replaces the "rise with pay" assumption.`;
+    } else { bn.innerHTML=''; }
+  }
+
+  // headline
+  const t55=cfg.targetAge;
+  const fiAge=central.fiAge;
+  const yNow=central.years[0];
+  // target & pot at target age in chosen money
+  const idx55=central.years.findIndex(s=>s.age===t55);
+  const at55=idx55>=0?central.years[idx55]:central.years[central.years.length-1];
+  const fireNum=defl(at55.fiNumber,at55.yearsFromNow);
+  const potNow=cfg.isa+cfg.cash+cfg.lisa+cfg.pension;
+  const onTrack = fiAge && fiAge<=t55;
+  const hl=document.getElementById('headline');
+  // retirement spend the pot can actually sustain (die-with-zero), in today's money
+  const retSpendNowAnnual = (cfg.living*(central.solvedMult||1)*12 + (cfg.buyHouse?cfg.ownRunning:cfg.rent)*12);
+  const lifeNowAnnual = (cfg.living*12 + (cfg.buyHouse?cfg.ownRunning:cfg.rent)*12);
+  const moreText = central.solvedMult>1.02 ? `${gbp((retSpendNowAnnual-lifeNowAnnual)/12)}/mo more than today` : (central.solvedMult<0.98? `tighter than today — pots gated`:`about your current lifestyle`);
+  hl.innerHTML=`
+    <div class="hcard ${onTrack?'good':'flag'}"><div class="lab">Independence at</div><div class="big">${fiAge||'—'}<small> yrs old</small></div><div class="note">${fiAge?(onTrack?`${t55-fiAge} year${t55-fiAge===1?'':'s'} ahead of target`:`${fiAge-t55} year${fiAge-t55===1?'':'s'} past ${t55}`):'beyond the horizon on these inputs'}</div></div>
+    <div class="hcard"><div class="lab">Independence number</div><div class="big">${gbpK(fireNum)}</div><div class="note">${display==='real'?"in today's money":'future pounds'} · ${cfg.dieWithZero?`depletes to £0 by ${cfg.deathAge}`:'spend ÷ 4%'}</div></div>
+    <div class="hcard"><div class="lab">Wealth at ${t55}</div><div class="big">${gbpK(defl(at55.netWorth,at55.yearsFromNow))}</div><div class="note">incl. home equity if buying</div></div>
+    ${cfg.dieWithZero&&fiAge?
+      `<div class="hcard good"><div class="lab">Can spend in retirement</div><div class="big">${gbpK(retSpendNowAnnual)}<small>/yr</small></div><div class="note">${moreText}</div></div>`
+      : `<div class="hcard"><div class="lab">Invested today</div><div class="big">${gbpK(potNow)}</div><div class="note">across four pots</div></div>`}`;
+
+  // verdict line
+  const v=document.getElementById('verdict');
+  if(!fiAge){
+    v.innerHTML=`On these figures the pot doesn't reach independence within the horizon. The lever that moves it most is <b>monthly investing into accessible pots</b>.`;
+  } else if(onTrack){
+    v.innerHTML=`You reach financial independence at <b class="ok">${fiAge}</b> — <b>${t55-fiAge>0?(t55-fiAge)+' year'+(t55-fiAge===1?'':'s')+' inside your target of '+t55:'right on target'}</b>. The plan holds.`;
+  } else {
+    // find extra ISA needed to hit target
+    let need=null;
+    for(let extra=50;extra<=3000;extra+=50){const r=simulate(Object.assign({},cfg,{cISA:cfg.cISA+extra}));if(r.fiAge&&r.fiAge<=t55){need=extra;break;}}
+    v.innerHTML=`On today's contributions you're independent at <b class="gap">${fiAge}</b>, not ${t55} — the pot is large but mostly <b>locked</b> until 57–60. ${need?`Roughly <b class="ok">${gbp(need)}/mo more into your S&amp;S ISA</b> bridges the gap and brings it back to ${t55}.`:`More into accessible ISA savings is what closes it.`}`;
+  }
+  // die-with-zero: flag a stranded estate (can't spend it down because pots are locked / state pension covers late life)
+  if(cfg.dieWithZero && fiAge){
+    const estateToday=defl(central.estate||0, (cfg.deathAge-cfg.startAge));
+    if(estateToday>40000){
+      v.innerHTML+=` <span style="display:block;margin-top:8px;font-size:.92em;">Even spending freely, you'd still die holding about <b class="gap">${gbpK(estateToday)}</b> (today's money) — wealth trapped in pots that unlock too late to spend down, or shielded by the state pension covering late life. To truly die with £0 you'd need <b>more accessible (ISA) money relative to locked pots</b>, or to spend/give earlier.</span>`;
+    }
+  }
+
+  document.getElementById('trajMeta').textContent = (display==='real'?"today's money":'future money');
+  drawTrajectory(central,cautious,optimistic);
+  drawComposition(central);
+  renderHouse(central,cfg);
+  renderTable(central,t55,cfg);
+  renderScenarioTable();
+  save();
+}
+
+function renderHouse(central,cfg){
+  const box=document.getElementById('houseResult');
+  if(!cfg.buyHouse){box.innerHTML='';return;}
+  const p=central.purchase;
+  if(!p){box.innerHTML=`<div class="verdict no">Couldn't model a purchase — check the age and price.</div>`;return;}
+  if(p.infeasible){
+    box.innerHTML=`<div class="verdict no">Not affordable at ${p.wantAge}. Borrowing caps near <b>${gbp(p.maxLoan)}</b> (4.5× income) and your deposit pool then is about <b>${gbp(p.pool)}</b>. Try a later age, a lower price, or more accessible savings first.</div>`;
+    return;
+  }
+  const takehome=householdNet(cfg.gross)/12;
+  const ratio=p.monthly/takehome;
+  box.innerHTML=`
+    <div class="row"><span>Deposit</span><span class="v">${gbp(p.deposit)}${p.usedLISA?' · LISA used (penalty-free)':''}</span></div>
+    <div class="row"><span>Mortgage</span><span class="v">${gbp(p.loan)} · ${(p.ltv*100).toFixed(0)}% LTV</span></div>
+    <div class="row"><span>Rate &amp; payment</span><span class="v">${(p.rate*100).toFixed(1)}% · ${gbp(p.monthly)}/mo</span></div>
+    <div class="row"><span>Of take-home</span><span class="v">${(ratio*100).toFixed(0)}%</span></div>
+    <div class="verdict ok">First-time buyer: stamp duty is nil at this price, and your LISA goes into the deposit penalty-free. After completion the £${Math.round(cfg.cLISA)}/mo you were paying into the LISA redirects to your S&amp;S ISA, since the LISA has done its job. Independence lands at <b>${central.fiAge||'—'}</b>${central.fiAge?` (target ${cfg.targetAge})`:''}.${cfg.useEquityRelease?'':' Worth seeing clearly: spending the LISA on the house converts your biggest tax-advantaged pot into equity the 4% rule can\'t draw on — so an early-retirement timeline costs a little more saving than renting would. The trade is a rent-free later life and a home of your own.'}</div>`;
+  // equity release block
+  const eqBox=document.getElementById('equityResult');
+  if(eqBox){
+    if(!cfg.useEquityRelease){eqBox.innerHTML='';}
+    else{
+      const t55=cfg.targetAge;
+      const at=central.years.find(s=>s.age===t55)||central.years[central.years.length-1];
+      const atAge=central.years.find(s=>s.age===cfg.equityReleaseAge);
+      const relAt=atAge?atAge.releasable:0;
+      const fracAt=atAge?(atAge.homeEquity?relAt/atAge.homeEquity:0):0;
+      eqBox.innerHTML=`<div class="verdict ok" style="margin-top:6px;">With no children to leave the house to, treating it as a retirement asset is rational. From age ${cfg.equityReleaseAge} the plan counts a conservative, age-scaled slice of equity as usable — about ${(fracAt*100).toFixed(0)}% at that age (${gbp(relAt)} ${display==='real'?'in today\'s money':'then'}), rising gradually as you age, mirroring how lifetime mortgages lend more the older you are. That recovers much of what the LISA-as-deposit costs you: the home goes back to work for retirement, just unlocking later than your ISA. Independence now lands at <b>${central.fiAge||'—'}</b>. The catch worth remembering: released equity rolls up interest against the property, so it draws down the estate — which, by your own plan, is fine.</div>`;
+    }
+  }
+}
+
+function renderTable(central,t55,cfg){
+  const ys=central.years;
+  const R=central.fiAge;
+  let html='<thead><tr><th>Age</th><th>Cash</th><th>S&amp;S ISA</th><th>LISA</th><th>Pension</th><th>Equity</th><th>Total</th><th>Accessible</th><th>Target</th></tr></thead><tbody>';
+  ys.forEach(s=>{
+    const retireRow = R && s.age===R;
+    const cls=(retireRow?'fihit ':'')+(s.age===t55?'age55':'');
+    const tag = retireRow? ' <span style="font-style:italic;color:var(--brass);font-size:11px">retire</span>':'';
+    html+=`<tr class="${cls}"><td>${s.age}${tag}</td><td>${gbpK(defl(s.cash,s.yearsFromNow))}</td><td>${gbpK(defl(s.isa,s.yearsFromNow))}</td><td>${gbpK(defl(s.lisa,s.yearsFromNow))}</td><td>${gbpK(defl(s.pension,s.yearsFromNow))}</td><td>${s.homeEquity?gbpK(defl(s.homeEquity,s.yearsFromNow)):'—'}</td><td>${gbpK(defl(s.netWorth,s.yearsFromNow))}</td><td>${gbpK(defl(s.liquidNow,s.yearsFromNow))}</td><td>${gbpK(defl(s.fiNumber,s.yearsFromNow))}</td></tr>`;
+  });
+  html+='</tbody>';
+  document.getElementById('ytable').innerHTML=html;
+  document.getElementById('tableMeta').textContent=(display==='real'?"today's money":'future money')+(R?` · retire at ${R}, drawing to ${cfg.deathAge}`:'');
+}
+
+/* =========================================================
+   SCENARIOS
+   ========================================================= */
+function renderScenarioChips(){
+  const box=document.getElementById('scChips');
+  box.innerHTML = scenarios.length? '' : '<span style="font-size:13px;color:var(--ink-faint);font-style:italic">No saved scenarios yet — set things up, then save.</span>';
+  scenarios.forEach((sc,i)=>{
+    const chip=document.createElement('span');chip.className='chip';
+    chip.innerHTML=`<span class="dot" style="background:${sc.color}"></span>${sc.label} · age ${sc.central.fiAge||'>75'}<button data-i="${i}">×</button>`;
+    chip.querySelector('button').onclick=()=>{scenarios.splice(i,1);renderScenarioChips();renderScenarioTable();recompute();};
+    box.appendChild(chip);
+  });
+}
+function renderScenarioTable(){
+  const wrap=document.getElementById('scTableWrap');
+  if(scenarios.length===0){wrap.innerHTML='';return;}
+  const t55=parseFloat(document.getElementById('targetAge').value)||55;
+  let html='<table class="sctable"><thead><tr><th>Scenario</th><th>Free at</th><th>Wealth @'+t55+'</th><th>Accessible @'+t55+'</th><th>Home</th></tr></thead><tbody>';
+  scenarios.forEach(sc=>{
+    const ys=sc.central.years;const i=ys.findIndex(s=>s.age===t55);const at=i>=0?ys[i]:ys[ys.length-1];
+    html+=`<tr><td><span class="sw" style="background:${sc.color}"></span>${sc.label}</td><td>${sc.central.fiAge||'>75'}</td><td>${gbpK(defl(at.netWorth,at.yearsFromNow))}</td><td>${gbpK(defl(at.liquidNow,at.yearsFromNow))}</td><td>${at.owns?'yes':'—'}</td></tr>`;
+  });
+  html+='</tbody></table>';
+  wrap.innerHTML=html;
+}
+
+/* =========================================================
+   WRITTEN PLAN
+   ========================================================= */
+function generatePlan(){
+  const {cfg,central}=window._last;
+  const t55=cfg.targetAge, fiAge=central.fiAge;
+  const idx=central.years.findIndex(s=>s.age===t55);
+  const at55=idx>=0?central.years[idx]:central.years[central.years.length-1];
+  const potNow=cfg.isa+cfg.cash+cfg.lisa+cfg.pension;
+  const contribM=cfg.cISA+cfg.cLISA+cfg.cCash+cfg.cPension;
+  const money=display==='real'?"today's money":'future pounds';
+  const fireNum=defl(at55.fiNumber,at55.yearsFromNow);
+  const onTrack=fiAge&&fiAge<=t55;
+  let need=null;
+  if(!onTrack){for(let e=50;e<=3000;e+=50){const r=simulate(Object.assign({},cfg,{cISA:cfg.cISA+e}));if(r.fiAge&&r.fiAge<=t55){need=e;break;}}}
+  const p=central.purchase&&!central.purchase.infeasible?central.purchase:null;
+
+  let h='';
+  h+=`<p style="color:var(--ink-soft);font-style:italic">Prepared ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})} from your own figures. All amounts in ${money} unless noted.</p>`;
+
+  h+=`<h4>Where you stand</h4>`;
+  h+=`<p>At ${cfg.startAge} you hold <span class="fignum">${gbp(potNow)}</span> across four pots — ${gbp(cfg.isa)} in a Stocks &amp; Shares ISA, ${gbp(cfg.cash)} in cash savings, ${gbp(cfg.lisa)} in a Lifetime ISA earmarked for a house deposit, and ${gbp(cfg.pension)} in your pension. You invest <span class="fignum">${gbp(contribM)} a month</span> (${gbp(cfg.cPension)} pension, ${gbp(cfg.cLISA)} LISA, ${gbp(cfg.cISA)} S&amp;S ISA, ${gbp(cfg.cCash)} cash). Your living costs run about ${gbp(cfg.living)} a month beyond ${gbp(cfg.rent)} of rent.</p>`;
+
+  h+=`<h4>The finding</h4>`;
+  if(onTrack){
+    h+=`<p>On these contributions you reach financial independence at <span class="fignum">${fiAge}</span> — ${fiAge<t55?`<b>${t55-fiAge} year${t55-fiAge===1?'':'s'} inside</b> your target of ${t55}`:`<b>on target</b>`}. Your independence number — annual spending divided by the 4% safe-withdrawal rate — is about <span class="fignum">${gbpK(fireNum)}</span>, and your wealth at ${t55} is on track for <span class="fignum">${gbpK(defl(at55.netWorth,at55.yearsFromNow))}</span>.</p>`;
+  } else if(fiAge){
+    h+=`<p>On today's contributions you become independent at <span class="fignum">${fiAge}</span>, not ${t55}. The shortfall isn't the size of the pot — it's <b>accessibility</b>. By ${t55} your total wealth is around <span class="fignum">${gbpK(defl(at55.netWorth,at55.yearsFromNow))}</span>, but only <span class="fignum">${gbpK(defl(at55.liquidNow,at55.yearsFromNow))}</span> of it sits in your ISA and cash — the only money you can actually draw on before your pension unlocks at 57 and your LISA at 60. The 4% number says you're wealthy enough; the bridge to those unlock ages is what you're short on.</p>`;
+  } else {
+    h+=`<p>On these figures the pot doesn't reach independence within the horizon. The most powerful lever is monthly investing into accessible accounts.</p>`;
+  }
+
+  h+=`<h4>What closes the gap</h4>`;
+  h+=`<ul>`;
+  if(cfg.bankRaises){
+    const g1=cfg.gross*(1+cfg.raiseRate);
+    const yr1=Math.max(0,(householdNet(g1)-householdNet(cfg.gross))/12-(cfg.living+cfg.rent)*cfg.inflation);
+    h+=`<li><b>Bank every pay rise — the single biggest lever.</b> Holding your lifestyle flat in real terms and routing each ${(cfg.raiseRate*100).toFixed(0)}% rise into your S&amp;S ISA adds about ${gbp(yr1)} a month in year one and more every year after. This alone moves independence to <b>${fiAge||'—'}</b>. It costs nothing you currently have — it only asks that spending doesn't drift up as pay does. Set the standing order up the same day each rise lands, before you feel it.</li>`;
+  }
+  if(need){h+=`<li><b>Redirect about ${gbp(need)} a month into your Stocks &amp; Shares ISA.</b> That single change brings independence back to ${t55}. The ISA is the bridge: fully accessible, no lock, and it's exactly the pot you're currently underfeeding at ${gbp(cfg.cISA)}/mo.</li>`;}
+  h+=`<li><b>Keep maxing the LISA at £4,000 a year.</b> The 25% government bonus is an instant, guaranteed return nothing else matches — ${gbp(cfg.cLISA)}/mo is on track for that. It just can't be your <em>only</em> long-term pot, because it's locked until 60.</li>`;
+  h+=`<li><b>Mind the balance between locked and accessible.</b> Pension and LISA are tax-efficient but unreachable early. For a retirement before 57, the ISA has to carry the first years on its own.</li>`;
+  if(p){h+=`<li><b>The home is compatible with the timeline.</b> See below — buying needn't derail ${t55}.</li>`;}
+  h+=`</ul>`;
+
+  if(p){
+    h+=`<h4>The home</h4>`;
+    h+=`<p>Buying at <span class="fignum">${gbp(p.price)}</span> around age ${p.age} works: a deposit of <span class="fignum">${gbp(p.deposit)}</span>${p.usedLISA?', with your Lifetime ISA going in penalty-free as a first-time buyer under £450k':''}, then a <span class="fignum">${gbp(p.loan)}</span> mortgage at ${(p.ltv*100).toFixed(0)}% LTV costing about <span class="fignum">${gbp(p.monthly)}</span> a month. From completion, the ${gbp(cfg.cLISA)}/mo you'd been putting in the LISA redirects to your S&amp;S ISA. Independence lands at <span class="fignum">${central.fiAge||'—'}</span>.</p>`;
+    h+=`<p>The honest trade-off: using the LISA as your deposit converts your most tax-advantaged pot into home equity, and the 4% rule doesn't draw on the roof over your head. So holding the same retirement age while buying takes a little more monthly investing than renting would — on these numbers, very roughly £150/mo more into the ISA. Against that you get a home of your own and a later life with no rent and no mortgage, just running costs.</p>`;
+    if(cfg.useEquityRelease){
+      const atAge=central.years.find(s=>s.age===cfg.equityReleaseAge);
+      const relAt=atAge?atAge.releasable:0;
+      h+=`<p>Because you don't plan to have children, the plan also treats the house as a retirement asset in its own right. From age ${cfg.equityReleaseAge} it counts a conservative, age-scaled portion of your equity as usable wealth — around ${gbp(relAt)} ${display==='real'?'in today\'s money':'in future pounds'} at that age, growing as you get older, in line with how lifetime mortgages lend a larger share the older you are. That recovers much of the cost of spending the LISA on the deposit: the home stops being dead money and goes back to work for your independence, simply unlocking later than the ISA. The trade is that released equity compounds interest against the property and draws down the estate — which, with no heirs to preserve it for, is a sensible use of the asset rather than a loss.</p>`;
+    }
+  } else if(cfg.buyHouse){
+    h+=`<h4>The home</h4><p>A purchase at the price and age set isn't affordable yet on the borrowing and deposit available — push the age out, lower the price, or build accessible savings first.</p>`;
+  }
+
+  h+=`<p class="caveat">This plan is a projection built from your inputs and a fixed set of assumptions (${(cfg.annualReturn*100).toFixed(1)}% investment growth, ${(cfg.inflation*100).toFixed(1)}% inflation, the 4% rule, current LISA and pension-access rules). Real returns vary year to year; the shaded range on the chart shows a cautious-to-optimistic spread. Tax rules and access ages can change. This is a personal modelling tool, not regulated financial advice — for decisions of this size it's worth checking the specifics with a qualified adviser.</p>`;
+
+  document.getElementById('planBody').innerHTML=h;
+  document.getElementById('modalwrap').classList.add('open');
+}
+
+/* =========================================================
+   PERSISTENCE & WIRING
+   ========================================================= */
+async function save(){
+  try{ if(window.storage&&window.storage.set){
+    const ids=['startAge','targetAge','gross','isa','cash','lisa','pension','cPension','cLISA','cISA','cCash','living','rent','ownRunning','returnSel','cashReturn','inflation','contribGrowth','mortTerm','housePrice','houseAge','equityAge','raiseRate','deathAge','statePension','spaAge','retireSpend'];
+    const vals={};ids.forEach(i=>vals[i]=document.getElementById(i).value);
+    vals._buy=document.getElementById('buyToggle').checked; vals._display=display;
+    vals._equity=document.getElementById('equityToggle').checked;
+    vals._bank=document.getElementById('bankToggle').checked;
+    vals._zero=document.getElementById('zeroToggle').checked;
+    vals._scenarios=scenarios.map(s=>({label:s.label,color:s.color,cfg:s.cfg}));
+    await window.storage.set(SAVE_KEY,JSON.stringify(vals),false);
+  }}catch(e){}
+}
+async function load(){
+  try{ if(window.storage&&window.storage.get){const r=await window.storage.get(SAVE_KEY,false);if(r&&r.value)return JSON.parse(r.value);}}catch(e){}
+  return null;
+}
+function applySaved(v){
+  Object.keys(v).forEach(k=>{ if(k.startsWith('_'))return; const el=document.getElementById(k); if(el)el.value=v[k]; });
+  if(v._buy){document.getElementById('buyToggle').checked=true;document.getElementById('houseControls').style.display='block';}
+  if(v._equity){document.getElementById('equityToggle').checked=true;document.getElementById('equityControls').style.display='block';}
+  if(v._bank){document.getElementById('bankToggle').checked=true;document.getElementById('bankControls').style.display='block';}
+  if(v._zero===false){document.getElementById('zeroToggle').checked=false;document.getElementById('zeroControls').style.display='none';}
+  if(v._display){display=v._display;document.querySelectorAll('#moneytoggle button').forEach(b=>b.classList.toggle('on',b.dataset.m===display));}
+  if(v._scenarios){scenarios=v._scenarios.map(s=>({label:s.label,color:s.color,cfg:s.cfg,central:runPlan(s.cfg).central}));}
+}
+
+function wire(){
+  document.querySelectorAll('#inputs input, #inputs select').forEach(el=>{
+    el.addEventListener('input',recompute);
+  });
+  document.getElementById('buyToggle').addEventListener('change',e=>{
+    document.getElementById('houseControls').style.display=e.target.checked?'block':'none';recompute();
+  });
+  document.getElementById('equityToggle').addEventListener('change',e=>{
+    document.getElementById('equityControls').style.display=e.target.checked?'block':'none';recompute();
+  });
+  document.getElementById('bankToggle').addEventListener('change',e=>{
+    document.getElementById('bankControls').style.display=e.target.checked?'block':'none';
+    document.querySelector('details.adv').open=false;recompute();
+  });
+  document.getElementById('zeroToggle').addEventListener('change',e=>{
+    document.getElementById('zeroControls').style.display=e.target.checked?'block':'none';recompute();
+  });
+  document.querySelectorAll('#moneytoggle button').forEach(b=>{
+    b.onclick=()=>{display=b.dataset.m;document.querySelectorAll('#moneytoggle button').forEach(x=>x.classList.remove('on'));b.classList.add('on');recompute();};
+  });
+  document.getElementById('saveScenario').onclick=()=>{
+    const {cfg,central}=window._last;
+    const label=prompt('Name this scenario',scenarios.length===0?'Current path':'Scenario '+(scenarios.length+1));
+    if(!label)return;
+    scenarios.push({label,color:SC_COLORS[scenarios.length%SC_COLORS.length],cfg:JSON.parse(JSON.stringify(cfg)),central});
+    renderScenarioChips();renderScenarioTable();recompute();
+  };
+  document.getElementById('genPlan').onclick=generatePlan;
+  document.getElementById('closePlan').onclick=()=>document.getElementById('modalwrap').classList.remove('open');
+  document.getElementById('printPlan').onclick=()=>window.print();
+  document.getElementById('modalwrap').addEventListener('click',e=>{if(e.target===document.getElementById('modalwrap'))e.currentTarget.classList.remove('open');});
+  document.getElementById('resetBtn').onclick=async()=>{
+    if(!confirm('Reset every field back to your real starting figures?'))return;
+    try{if(window.storage&&window.storage.delete)await window.storage.delete(SAVE_KEY,false);}catch(e){}
+    location.reload();
+  };
+}
+
+async function boot(){
+  const saved=await load();
+  if(saved)applySaved(saved);
+  wire();
+  renderScenarioChips();
+  recompute();
+}
+boot();
+</script>
+</body>
+</html>

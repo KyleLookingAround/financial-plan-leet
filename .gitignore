@@ -1,0 +1,16 @@
+# Node / verify scratch
+node_modules/
+.engine.mjs
+.script.check.js
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local data — never commit personal financial exports
+*.xlsx
+*.csv
+private/
